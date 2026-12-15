@@ -137,8 +137,15 @@ tr.offrow td{background:#F1F3F7;color:var(--mute)}
 .ms .up{color:#0B7A4B;font-weight:700}.ms .down{color:#A33A12;font-weight:700}
 .ms-goal{background:#DCE8F6;color:#0E1B33;border-radius:8px;min-height:56px;padding:8px 10px;white-space:pre-wrap}
 .ms-in{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ms-in .field{min-width:0}.ms-in input,.ms-in select{width:100%}
+.person{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;background:#F8F9FC}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.two-in .field{min-width:0}.two-in select{width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--mine)}
+.check input{width:20px;height:20px;margin-top:3px;flex:none}
+.tag-t{display:inline-block;background:var(--orange);color:#111;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;margin-right:4px}
+.kids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.kids button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px}
+.kids button[aria-pressed="true"]{background:var(--navy);color:#fff;font-weight:700}
 /* lesson tickets */
-#tkText{width:100%;margin-top:10px;border:1px solid #AEB6C4;border-radius:6px;padding:10px;line-height:1.7;background:#fff}
+#tkText,#shareText{width:100%;margin-top:10px;border:1px solid #AEB6C4;border-radius:6px;padding:10px;line-height:1.7;background:#fff}
 .tk{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:8px}
 .tk-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 12px;margin:2px 0 12px}
 .tk-top b{font-size:30px;line-height:1.3}
@@ -224,6 +231,7 @@ body:has(#nl-badge-frame){padding-bottom:63px}
     <section class="sec">
       <h2 id="growTitle">成長の記録</h2>
       <p class="note" id="growNote"></p>
+      <div class="kids" id="kidTabs"></div>
       <div id="growCard"></div>
     </section>
     <section class="sec">
@@ -277,6 +285,7 @@ body:has(#nl-badge-frame){padding-bottom:63px}
 
   <div class="p-wrap ptab on" id="pBook">
     <section class="sec">
+      <div id="trialNote"></div>
       <div id="openNote"></div>
       <div id="moveNote"></div>
       <h2>1. 日にちを選ぶ</h2>
@@ -298,7 +307,11 @@ body:has(#nl-badge-frame){padding-bottom:63px}
         <p id="pickSummary"></p>
         <div class="field"><label for="fName">選手のお名前</label><input id="fName" autocomplete="off" placeholder="例）野球 太郎"></div>
         <div class="field"><label for="fGrade">学年</label><select id="fGrade"></select></div>
+        <div class="field"><label for="fCount">参加人数</label><select id="fCount"></select></div>
+        <div id="fMore"></div>
         <div class="field"><label for="fContact">Instagramのお名前（ご連絡用）</label><input id="fContact" autocomplete="off" placeholder="例）@yakyu_mama"></div>
+        <label class="check"><input type="checkbox" id="fTrial"><span><b>初回体験レッスン（60分）</b><br><small class="note">はじめての方はチェックを入れてください。枠は通常のレッスンと同じです。</small></span></label>
+        <div class="field" id="refBox" hidden><label for="fRef">ご紹介者のお名前（任意）</label><input id="fRef" autocomplete="off" placeholder="例）野球 太郎"></div>
         <p class="note" id="formErr" style="color:var(--ng);margin-top:8px" role="alert"></p>
         <button class="btn" type="button" id="submitBtn" style="width:100%;margin-top:12px">この内容で申し込む</button>
       </div>
@@ -312,6 +325,12 @@ body:has(#nl-badge-frame){padding-bottom:63px}
       <h2>ご自分の予約</h2>
       <p class="note" id="dueNote"></p>
       <ul class="mylist" id="myList"></ul>
+    </section>
+    <section class="sec">
+      <h2>お友達に紹介する</h2>
+      <p class="note">初回体験レッスン（60分）を、お友達がそのまま予約できるページです。文章をコピーして、LINEなどで送ってください。</p>
+      <textarea id="shareText" rows="6" readonly aria-label="お友達への紹介文"></textarea>
+      <p style="margin-top:8px"><button class="btn sub small" type="button" id="shareCopy">紹介文をコピー</button> <span class="note" id="shareMsg" role="status"></span></p>
     </section>
   </div>
   <div class="bar" id="pbar"><div class="bar-in">
@@ -339,6 +358,7 @@ body:has(#nl-badge-frame){padding-bottom:63px}
       <div class="tile"><small>同じ枠の二重予約</small><b class="num" id="tDup">0</b></div>
     </div>
     <p class="note num" id="grpNote" style="margin-top:8px"></p>
+    <p class="note num" id="trialList"></p>
 
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="tSheet" aria-selected="true">予約表</button>
@@ -388,7 +408,7 @@ body:has(#nl-badge-frame){padding-bottom:63px}
               <div class="field"><label for="msRound">何回目の測定か</label><select id="msRound"></select></div>
               <div class="field"><label for="msDate">測定日</label><input id="msDate" type="date"></div>
               <div class="field"><label for="ms_jump">JUMP BOX（cm）</label><input id="ms_jump" type="number" inputmode="decimal" step="any" min="0"></div>
-              <div class="field"><label for="ms_med">メディシン投げ（kg）</label><input id="ms_med" type="number" inputmode="decimal" step="any" min="0"></div>
+              <div class="field"><label for="ms_med">メディシン投げ（1kgの球速 km/h）</label><input id="ms_med" type="number" inputmode="decimal" step="any" min="0"></div>
               <div class="field"><label for="ms_ball">球速（km/h）</label><input id="ms_ball" type="number" inputmode="decimal" step="any" min="0"></div>
               <div class="field"><label for="ms_swing">スイングスピード（km/h）</label><input id="ms_swing" type="number" inputmode="decimal" step="any" min="0"></div>
             </div>
@@ -498,6 +518,8 @@ var RUSH_TICK_MS = 55;
 var SEED_FILL_RATIO = 0.6;    // how full the month looks when the demo is first opened
 var MAX_PER_PLAYER = 3;
 var DUE_DEFAULT = 2, VIDEO_DAYS_DEFAULT = 3;   // placeholders until the academy decides
+var PARTY_MAX = 4, LESSON_MIN = 70, TRIAL_MIN = 60;   // party size is a placeholder until the academy decides
+var SAMPLE_SIB = {name:'青葉 みなと', grade:'小4'};       // shows how one parent account switches between siblings
 var SAMPLE_HW = 'タオルを使った投球の動き 1日20回';
 
 /* fictional players: surname x given name, never real customers */
@@ -538,6 +560,21 @@ function full(slot){ return takenSeats(slot).length === seats(slot).length; }
 function mineIn(slot){ return takenSeats(slot).some(function(k){ return state.b[k].mine; }); }
 function bookedOn(d){ var k = []; for (var s = 1; s <= slotsOf(d).length; s++) k = k.concat(takenSeats(d + '-' + s)); return k; }
 function groupKeys(){ var k = []; for (var d = 1; d <= DAYS; d++) for (var s = 1; s <= slotsOf(d).length; s++) if (isGroup(d, s)) k.push(d + '-' + s); return k; }
+/* One individual slot can be shared by a party: the applicant plus b.more. Group slots use one seat per person instead. */
+function people(b){ return [{name:b.name, grade:b.grade}].concat(b.more || []); }
+function namesOf(b){ return people(b).map(function(x){ return x.name + '（' + x.grade + '）'; }).join('、'); }
+function bookParty(slot, b){
+  if (!isGroupKey(slot)) return tryBook(slot, b);
+  var all = people(b);
+  if (seats(slot).length - takenSeats(slot).length < all.length) return false;   // never split a party
+  all.forEach(function(x){ tryBook(slot, {name:x.name, grade:x.grade, contact:b.contact, mine:b.mine}); });
+  return true;
+}
+function trialTime(t){
+  var a = t.split('〜')[0].split(':'), m = +a[0] * 60 + (+a[1]) + TRIAL_MIN;
+  return t.split('〜')[0] + '〜' + Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2);
+}
+function when(key, trial){ return trial ? label(key).replace(timeOf(+key.split('-')[0], slotNo(key)), trialTime(timeOf(+key.split('-')[0], slotNo(key)))) + '　初回体験' + TRIAL_MIN + '分' : label(key); }
 function soloCount(){ return Object.keys(state.b).filter(function(k){ return !isGroupKey(k); }).length; }
 function players(){
   var r = rng(7), list = [];
@@ -590,11 +627,20 @@ function upgrade(){
     state.ms = {}; delete state.ab;
     (state.rec[PLAYERS[0].name] || []).forEach(function(x){ if (['11/12','11/26','12/10'].indexOf(x.d) >= 0){ delete x.speed; delete x.bat; } });
     var ex = emptyMs(); ex.goal = '4回目の測定までに球速100km/h';
-    ex.rounds[0] = {d:'2026-11-07', jump:41, med:3, ball:88, swing:92}; ex.rounds[1] = {d:'2026-12-05', jump:44, med:3, ball:91, swing:97};
+    ex.rounds[0] = {d:'2026-11-07', jump:41, med:28, ball:88, swing:92}; ex.rounds[1] = {d:'2026-12-05', jump:44, med:30, ball:91, swing:97};
     var booked = Object.keys(state.b).sort(byKey).map(function(k){ return state.b[k]; });
     booked.forEach(function(b){ if (b.name === PLAYERS[0].name && !b.mine) b.grade = PLAYERS[0].grade; });
     var sample = booked.filter(function(b){ return b.name !== PLAYERS[0].name && !b.mine; })[0];
     if (sample) state.ms[sample.name] = ex;
+  }
+  if (!state.party){
+    state.party = true;
+    Object.keys(state.ms).forEach(function(n){ state.ms[n].rounds.forEach(function(q, i){ if (q.med === 3 && (q.d === '2026-11-07' || q.d === '2026-12-05')) q.med = 28 + i * 2; }); });   // the sheet records ball speed, not weight
+    var sib = emptyMs(); sib.goal = 'スイングスピード80km/h'; sib.rounds[0] = {d:'2026-12-05', jump:33, med:19, ball:68, swing:74};
+    state.ms[SAMPLE_SIB.name] = sib;
+    var solo = Object.keys(state.b).sort(byKey).filter(function(k){ var b = state.b[k]; return !b.mine && !isGroupKey(k) && b.name !== PLAYERS[0].name && !hasMs(b.name); });
+    if (solo[0]) state.b[solo[0]] = {name:'川辺 あおい', grade:'小3', contact:'', mine:false, trial:true, ref:PLAYERS[0].name};
+    if (solo[2]) state.b[solo[2]].more = [{name: state.b[solo[2]].name.split(' ')[0] + ' ひなた', grade:'小4', rel:'sib'}];
   }
   state.tk = state.tk || {};
   if (!state.grp){
@@ -670,6 +716,7 @@ function renderSlots(){
     var cls = 'slot', st = grp ? '残り' + left + '人' : '空き', dis = '';
     if (mineIn(key)){ cls += ' mine'; st = 'ご予約済み'; dis = ' disabled'; }
     else if (passed(selDay)){ cls += ' taken'; st = '受付終了'; dis = ' disabled'; }
+    else if (grp && trialOn()){ cls += ' taken'; st = '体験の対象外'; dis = ' disabled'; }
     else if (moving && grp !== isGroupKey(moving)){ cls += ' taken'; st = '変更先の対象外'; dis = ' disabled'; }
     else if (b && myWait(key)){ cls += ' wait'; st = '空き待ち中'; dis = ' disabled'; }
     else if (b && waits.indexOf(key) >= 0){ cls += ' wait'; st = '空き待ちを選択'; }
@@ -677,18 +724,22 @@ function renderSlots(){
     else if (!state.open){ st = '受付前'; dis = ' disabled'; }
     else if (picked.indexOf(key) >= 0){ cls += ' picked'; st = '選択中'; }
     h += '<button type="button" class="' + cls + '" data-k="' + key + '"' + dis + '><span class="no num">' + s + '</span>'
-      + '<span class="t num">' + timeOf(selDay, s) + (grp ? '<br><small>' + GROUP_NAME + '（定員' + GROUP_CAP + '人）</small>' : '') + '</span><span class="st">' + st + '</span></button>';
+      + '<span class="t num">' + timeOf(selDay, s) + (grp ? '<br><small>' + GROUP_NAME + '（中学生対象・定員' + GROUP_CAP + '人）</small>' : '') + '</span><span class="st">' + st + '</span></button>';
   }
   $('slots').innerHTML = h;
 }
+function trialOn(){ return $('fTrial').checked && !moving; }
 function renderBar(){
-  picked = state.open ? picked.filter(function(k){ return !full(k) && !mineIn(k); }) : [];
-  waits = state.open ? waits.filter(function(k){ return full(k) && !mineIn(k); }) : [];
+  picked = state.open ? picked.filter(function(k){ return !full(k) && !mineIn(k) && !(trialOn() && isGroupKey(k)); }) : [];
+  waits = state.open ? waits.filter(function(k){ return full(k) && !mineIn(k) && !(trialOn() && isGroupKey(k)); }) : [];
+  if (trialOn()){ picked = picked.slice(-1); waits = picked.length ? [] : waits.slice(-1); }   // a first trial is one lesson
   var n = picked.length + waits.length;
   $('barBtn').disabled = !n; $('barBtn').textContent = moving ? '変更する' : '申込みへ';
   $('barText').textContent = !state.open ? '受付開始までお待ちください' : moving && n ? '変更先：' + label(picked[0]) : n ? '選んだ枠：' + picked.length + '件' + (waits.length ? '／空き待ち：' + waits.length + '件' : '') : (selDay ? '空いている時間を選んでください' : '日にちを選んでください');
   $('formSec').hidden = !n || !!moving;
-  $('pickSummary').innerHTML = picked.slice().sort(byKey).map(function(k){ return esc(label(k)); }).concat(waits.slice().sort(byKey).map(function(k){ return '空き待ち　' + esc(label(k)); })).join('<br>');
+  $('pickSummary').innerHTML = picked.slice().sort(byKey).map(function(k){ return esc(when(k, trialOn())); }).concat(waits.slice().sort(byKey).map(function(k){ return '空き待ち　' + esc(when(k, trialOn())); })).join('<br>');
+  $('refBox').hidden = !$('fTrial').checked;
+  $('trialNote').innerHTML = trialOn() ? '<div class="notice"><b>初回体験レッスン（' + TRIAL_MIN + '分）の予約です。</b><br>ご希望の日と時間を1つ選んでください。</div>' : '';
 }
 function byKey(a, b){ var x = a.split('-'), y = b.split('-'); return (x[0] - y[0]) || (x[1] - y[1]); }
 function renderMine(){
@@ -698,7 +749,7 @@ function renderMine(){
   $('dueNote').textContent = '日の変更と取り消しは、' + dueText() + 'までご自分でできます。';
   $('myList').innerHTML = keys.map(function(k){
     var b = state.b[k];
-    return '<li><span class="num">' + esc(label(k)) + (b.fromWait ? '<br><b style="color:var(--ok);font-size:14px">空き待ちから確定しました</b>' : '') + '<br><small class="note">' + esc(b.name) + '（' + esc(b.grade) + '）</small></span>'
+    return '<li><span class="num">' + esc(when(k, b.trial)) + (b.fromWait ? '<br><b style="color:var(--ok);font-size:14px">空き待ちから確定しました</b>' : '') + '<br><small class="note">' + esc(namesOf(b)) + '</small></span>'
       + (canChange(k) ? '<div class="acts"><button type="button" class="btn sub small" data-move="' + k + '">日を変える</button><button type="button" class="btn sub small" data-cancel="' + k + '">取り消す</button></div>'
         : '<small class="note" style="flex:0 1 7.5em">' + (passed(+k.split('-')[0]) ? '終了' : '期限を過ぎました。教室へご連絡ください') + '</small>') + '</li>';
   }).concat(wk.map(function(k){
@@ -708,7 +759,7 @@ function renderMine(){
 function doMove(){
   var to = picked[0], from = moving, b = state.b[from];
   if (!b || !to) return;
-  var ok = canChange(from) && tryBook(to, {name:b.name, grade:b.grade, contact:b.contact, mine:true});
+  var ok = canChange(from) && tryBook(to, {name:b.name, grade:b.grade, contact:b.contact, mine:true, more:b.more, trial:b.trial, ref:b.ref});
   if (ok) cancel(from);   // take the new slot first, so a failed move never loses the old one
   moving = null; picked = []; save();
   $('resultBox').innerHTML = ok ? '<div class="res ok">' + ICON_OK + '<p><b>変更しました</b><span class="num">' + esc(label(from)) + ' から<br>' + esc(label(to)) + ' へ</span></p></div>'
@@ -717,11 +768,16 @@ function doMove(){
   $('resultSec').scrollIntoView({behavior:'smooth', block:'start'});
 }
 /* Growth page: a parent sees only their own child. Until a record exists for them, a fictional sample is shown. */
-function growWho(){ return state.me && ((state.rec[state.me.name] || []).length || hasMs(state.me.name)) ? state.me.name : PLAYERS[0].name; }
+function kids(){   // friends who joined a lesson are never listed here
+  var me = state.me, own = me && ((me.sibs || []).length || (state.rec[me.name] || []).length || hasMs(me.name));
+  return {own: !!own, list: own ? [{name:me.name, grade:me.grade}].concat(me.sibs || []) : [PLAYERS[0], SAMPLE_SIB]};
+}
+function growWho(){ var l = kids().list; return (l[state.kid] || l[0]).name; }
 function renderGrow(){
-  var who = growWho(), own = !!state.me && who === state.me.name;
+  var fam = kids(), who = growWho(), own = fam.own;
+  $('kidTabs').innerHTML = fam.list.length < 2 ? '' : fam.list.map(function(x, i){ return '<button type="button" data-kid="' + i + '" aria-pressed="' + (x.name === who) + '">' + esc(x.name) + '（' + esc(x.grade) + '）</button>'; }).join('');
   $('growTitle').textContent = who + ' さんの成長の記録';
-  $('growNote').textContent = own ? 'ご自分のお子さまの記録だけが見えます。' : '見本として架空の選手の記録を出しています。本番では、ご自分のお子さまの記録だけが見えます。';
+  $('growNote').textContent = own ? 'ご自分のお子さまの記録だけが見えます。' : '見本として架空の選手の記録を出しています。本番では、ご自分のお子さまの記録だけが見えます。ご兄弟は、ボタンで切り替えられます。';
   $('growCard').innerHTML = msHTML(who); $('growHist').innerHTML = histHTML(who);
   var hw = (state.rec[who] || []).map(function(x, i){ return x.hw ? '<li><label><input type="checkbox" data-hw="' + i + '"' + (x.done ? ' checked' : '') + '><span>' + esc(x.hw) + '<br><small class="note num">' + esc(x.d) + ' のレッスンから</small></span></label></li>' : ''; }).reverse().join('');
   $('growHw').innerHTML = hw || '<li class="note">いまは宿題はありません。</li>';
@@ -752,9 +808,25 @@ function renderParent(){ renderCal(); renderSlots(); renderBar(); renderMine(); 
 
 var ICON_OK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F7B4B" stroke-width="2.4" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 var ICON_NG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function renderMore(){   // add or remove rows only, so names already typed stay
+  var box = $('fMore'), n = +$('fCount').value - 1;
+  while (box.children.length > n) box.removeChild(box.lastChild);
+  while (box.children.length < n){
+    var i = box.children.length + 2, d = document.createElement('div'); d.className = 'person';
+    d.innerHTML = '<b>' + i + '人目</b><div class="field"><label for="m' + i + 'n">お名前</label><input id="m' + i + 'n" data-f="name" autocomplete="off"></div><div class="two-in"><div class="field"><label for="m' + i + 'g">学年</label><select id="m' + i + 'g" data-f="grade">'
+      + GRADES.map(function(g){ return '<option' + (g === '小5' ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></div><div class="field"><label for="m' + i + 'r">ご関係</label><select id="m' + i + 'r" data-f="rel"><option value="sib">ご兄弟</option><option value="friend">お友達</option></select></div></div>';
+    box.appendChild(d);
+  }
+}
 function submit(){
   var name = $('fName').value.trim(), contact = $('fContact').value.trim(), grade = $('fGrade').value;
   if (!name || !contact){ $('formErr').textContent = '選手のお名前とInstagramのお名前を入れてください。'; return; }
+  var more = Array.prototype.map.call(document.querySelectorAll('#fMore .person'), function(x){ return {name: x.querySelector('[data-f=name]').value.trim(), grade: x.querySelector('[data-f=grade]').value, rel: x.querySelector('[data-f=rel]').value}; });
+  var all = [name].concat(more.map(function(x){ return x.name; }));
+  if (all.indexOf('') >= 0){ $('formErr').textContent = '参加する方全員のお名前を入れてください。'; return; }
+  if (all.some(function(x, i){ return all.indexOf(x) !== i; })){ $('formErr').textContent = '同じお名前が2つ入っています。'; return; }
+  var trial = trialOn(), ref = trial ? $('fRef').value.trim() : '';
+  function entry(){ return {name:name, grade:grade, contact:contact, mine:true, more:more, trial:trial, ref:ref}; }
   $('formErr').textContent = '';
   var want = picked.slice().sort(byKey);
   // Demo-only: another parent gets one of the chosen slots a moment earlier, to show what the late one sees.
@@ -764,21 +836,23 @@ function submit(){
   }
   var html = '';
   want.forEach(function(k){
-    var ok = tryBook(k, {name:name, grade:grade, contact:contact, mine:true});
+    var room = seats(k).length - takenSeats(k).length, ok = bookParty(k, entry());
     html += ok
-      ? '<div class="res ok">' + ICON_OK + '<p><b>確定しました</b><span class="num">' + esc(label(k)) + '</span></p></div>'
-      : '<div class="res ng">' + ICON_NG + '<p><b>ひと足先に埋まりました</b><span class="num">' + esc(label(k)) + '</span></p></div>';
+      ? '<div class="res ok">' + ICON_OK + '<p><b>確定しました</b><span class="num">' + esc(when(k, trial)) + '</span>' + (more.length ? '<br><small class="note">' + esc(namesOf(entry())) + '</small>' : '') + '</p></div>'
+      : '<div class="res ng">' + ICON_NG + '<p><b>' + (room ? '残り' + room + '人のため、' + all.length + '人では取れませんでした' : 'ひと足先に埋まりました') + '</b><span class="num">' + esc(label(k)) + '</span></p></div>';
   });
   waits.slice().sort(byKey).forEach(function(k){
-    var who = {name:name, grade:grade, contact:contact, mine:true};
-    if (tryBook(k, who)){ html += '<div class="res ok">' + ICON_OK + '<p><b>空いていたので確定しました</b><span class="num">' + esc(label(k)) + '</span></p></div>'; return; }
-    (state.w[k] = state.w[k] || []).push(who);
-    html += '<div class="res" style="background:var(--mine)"><p><b>空き待ちに入りました（' + state.w[k].length + '番目）</b><span class="num">' + esc(label(k)) + '</span><br><small class="note">空いたら、順番に自動で確定します。</small></p></div>';
+    var who = entry();
+    if (bookParty(k, who)){ html += '<div class="res ok">' + ICON_OK + '<p><b>空いていたので確定しました</b><span class="num">' + esc(label(k)) + '</span></p></div>'; return; }
+    state.w[k] = (state.w[k] || []).concat(isGroupKey(k) ? people(who).map(function(x){ return {name:x.name, grade:x.grade, contact:contact, mine:true}; }) : [who]);
+    html += '<div class="res" style="background:var(--mine)"><p><b>空き待ちに入りました（' + state.w[k].length + '番目）</b><span class="num">' + esc(when(k, trial)) + '</span><br><small class="note">空いたら、順番に自動で確定します。</small></p></div>';
   });
-  state.me = {name:name, grade:grade, contact:contact};
+  var sibs = (state.me && state.me.name === name && state.me.sibs || []).slice();   // siblings stay on the account; friends do not
+  more.forEach(function(x){ if (x.rel === 'sib' && !sibs.some(function(y){ return y.name === x.name; })) sibs.push({name:x.name, grade:x.grade}); });
+  state.me = {name:name, grade:grade, contact:contact, sibs:sibs}; state.kid = 0;
   var tk = tkOf(name);
-  html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">回数券は残り' + Math.max(0, tk.left) + '回です（予約中 ' + tk.rsv.length + '回）</b>' + (tkLine(tk) ? '<small class="note">' + tkLine(tk) + '</small>' : '') + '</p></div>';
-  picked = []; waits = []; save();
+  if (!trial) html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">回数券は残り' + Math.max(0, tk.left) + '回です（予約中 ' + tk.rsv.length + '回）</b>' + (tkLine(tk) ? '<small class="note">' + tkLine(tk) + '</small>' : '') + '</p></div>';
+  picked = []; waits = []; $('fTrial').checked = false; $('fRef').value = ''; $('fCount').value = '1'; renderMore(); save();
   $('resultBox').innerHTML = html; $('resultSec').hidden = false;
   renderParent(); renderCoach();
   $('resultSec').scrollIntoView({behavior:'smooth', block:'start'});
@@ -787,13 +861,15 @@ function submit(){
 /* ---------- coach screen ---------- */
 function renderTiles(){
   var total = allKeys().length, booked = soloCount(), g = groupKeys();
+  $('trialList').innerHTML = Object.keys(state.b).filter(function(k){ return state.b[k].trial; }).sort(byKey).map(function(k){ var b = state.b[k]; return '<span class="tag-t">初回体験</span>' + esc(when(k, true).replace('　初回体験' + TRIAL_MIN + '分', '')) + '　' + esc(namesOf(b)) + (b.ref ? '　ご紹介 ' + esc(b.ref) + ' さん' : ''); }).join('<br>');
   $('grpNote').textContent = g.length ? '土曜の' + GROUP_NAME + '（定員' + GROUP_CAP + '人）：' + g.map(function(k){ return MONTH + '/' + k.split('-')[0] + ' ' + takenSeats(k).length + '人'; }).join('、') : '';
   $('tTotal').textContent = total; $('tBooked').textContent = booked; $('tLeft').textContent = total - booked; $('tDup').textContent = duplicates();
 }
 function cellHTML(key){
   var b = state.b[key];
   if (!b) return '空き';
-  return esc(b.name) + '<br><small class="note">' + esc(b.grade) + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・空き待ちから' : '') + '</small>'
+  return (b.trial ? '<span class="tag-t">初回体験 ' + TRIAL_MIN + '分</span><br>' : '') + esc(b.name) + '<br><small class="note">' + esc(b.grade)
+    + (b.more || []).map(function(x){ return '</small><br>' + esc(x.name) + ' <small class="note">' + esc(x.grade); }).join('') + (b.more && b.more.length ? '・計' + people(b).length + '人' : '') + (b.ref ? '・ご紹介 ' + esc(b.ref) + ' さん' : '') + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・空き待ちから' : '') + '</small>'
     + (state.w[key] ? '<span class="waitn num">空き待ち ' + state.w[key].length + '人</span><button type="button" class="btn sub small" style="padding:3px 8px" data-free="' + key + '">取り消して繰り上げ</button>' : '');
 }
 function groupHTML(slot){
@@ -834,7 +910,7 @@ function renderRecSelectors(keepDay){
 }
 function renderRecWho(){
   var d = +$('recDay').value, h = '';
-  (d ? bookedOn(d) : []).forEach(function(k){ var b = state.b[k]; h += '<option value="' + esc(b.name) + '">' + CIRCLED[slotNo(k)] + ' ' + esc(b.name) + '（' + esc(b.grade) + '）</option>'; });
+  (d ? bookedOn(d) : []).forEach(function(k){ people(state.b[k]).forEach(function(b){ h += '<option value="' + esc(b.name) + '">' + CIRCLED[slotNo(k)] + ' ' + esc(b.name) + '（' + esc(b.grade) + '）</option>'; }); });
   $('recWho').innerHTML = h; renderHist();
 }
 /* ---------- lesson tickets ----------
@@ -849,7 +925,7 @@ function tkStore(who){
   return {bought: TICKET_SIZE, used: i > 0 ? (i % 8 === 0 ? 3 : i % 3) : 1};   // sample start; production begins from the academy's own list
 }
 function tkOf(who){
-  var s = tkStore(who), keys = Object.keys(state.b).filter(function(k){ return state.b[k].name === who && !isGroupKey(k); }).sort(byKey);
+  var s = tkStore(who), keys = Object.keys(state.b).filter(function(k){ return state.b[k].name === who && !isGroupKey(k) && !state.b[k].trial; }).sort(byKey);
   var done = keys.filter(function(k){ return passed(+k.split('-')[0]); }), rsv = keys.filter(function(k){ return done.indexOf(k) < 0; });
   var used = s.used + done.length, left = s.bought - used;
   return {bought: s.bought, used: used, left: left, rsv: rsv, done: done, free: left - rsv.length};
@@ -870,8 +946,8 @@ function renderTicket(){
   $('tkHist').innerHTML = k.rsv.concat(k.done.slice().reverse()).map(function(x){ return '<li><span class="num">' + esc(label(x)) + '</span><br><small class="note">' + (k.done.indexOf(x) < 0 ? '予約中（取り消すと戻ります）' : '1回使いました') + '</small></li>'; }).join('') || '<li class="note">' + MONTH + '月の個人レッスンの予約はまだありません。</li>';
 }
 function renderTickets(){
-  var names = []; Object.keys(state.b).sort(byKey).forEach(function(k){ if (!isGroupKey(k) && names.indexOf(state.b[k].name) < 0) names.push(state.b[k].name); });
-  if (state.me && names.indexOf(state.me.name) < 0) names.push(state.me.name);
+  var names = []; Object.keys(state.b).sort(byKey).forEach(function(k){ if (!isGroupKey(k) && !state.b[k].trial && names.indexOf(state.b[k].name) < 0) names.push(state.b[k].name); });
+  
   var rows = names.map(function(n){ return {n: n, k: tkOf(n)}; }).sort(function(a, b){ return a.k.free - b.k.free || a.k.left - b.k.left; });
   var low = rows.filter(function(x){ return x.k.left <= TICKET_LOW; }), keep = $('tkWho').value;
   $('tabTicket').textContent = '回数券' + (low.length ? '（残りわずか' + low.length + '）' : '');
@@ -890,7 +966,7 @@ function renderTkText(){
 /* ---------- measurement sheet ---------- */
 var METRICS = [
   {k:'jump',  n:'JUMP BOX',          sub:'垂直跳び',   u:'cm'},
-  {k:'med',   n:'メディシン投げ',     sub:'胸前投げ',   u:'kg'},
+  {k:'med',   n:'メディシン投げ',     sub:'1kg・胸前投げ', u:'km/h'},
   {k:'ball',  n:'球速',              sub:'ピッチング', u:'km/h'},
   {k:'swing', n:'スイングスピード',   sub:'',           u:'km/h'}
 ];
@@ -900,7 +976,9 @@ function msOf(who){ return (state.ms && state.ms[who]) || emptyMs(); }
 function hasMs(who){ var m = msOf(who); return !!m.goal || m.rounds.some(function(x){ return x.d; }); }
 function gradeOf(who){
   var p = PLAYERS.filter(function(x){ return x.name === who; })[0]; if (p) return p.grade;
-  var k = Object.keys(state.b).filter(function(x){ return state.b[x].name === who; })[0]; return k ? state.b[k].grade : '';
+  if (who === SAMPLE_SIB.name) return SAMPLE_SIB.grade;
+  var g = ''; Object.keys(state.b).forEach(function(k){ people(state.b[k]).forEach(function(x){ if (x.name === who) g = x.grade; }); });
+  return g || kids().list.filter(function(x){ return x.name === who; }).map(function(x){ return x.grade; })[0] || '';
 }
 function gradeLong(g){ return String(g || '').replace(/^小(\d)$/, '小学$1年生').replace(/^中(\d)$/, '中学$1年生').replace(/^高(\d)$/, '高校$1年生'); }
 function has(v){ return v !== undefined && v !== ''; }
@@ -986,7 +1064,7 @@ function renderToday(){
   for (var s = 1; s <= slotsOf(cur).length; s++){
     if (isGroup(cur, s)){ var gs = takenSeats(cur + '-' + s); lines.push(CIRCLED[s] + ' ' + GROUP_AT + '　' + GROUP_NAME + '（' + gs.length + '/' + GROUP_CAP + '人）' + gs.map(function(k){ return '\n　　' + state.b[k].name + '（' + state.b[k].grade + '）'; }).join('')); continue; }
     var b = state.b[cur + '-' + s]; if (b) n++; else free++;
-    lines.push(CIRCLED[s] + ' ' + timeOf(cur, s) + '　' + (b ? b.name + '（' + b.grade + '）' : '空き'));
+    lines.push(CIRCLED[s] + ' ' + (b && b.trial ? trialTime(timeOf(cur, s)) : timeOf(cur, s)) + '　' + (b ? namesOf(b) + (b.trial ? '【初回体験' + TRIAL_MIN + '分】' : '') + (b.ref ? 'ご紹介：' + b.ref + ' さん' : '') : '空き'));
   }
   $('todayText').value = '【' + MONTH + '/' + cur + '（' + DOW[(FIRST_DOW + cur - 1) % 7] + '）' + COACH[day.coach] + 'コーチ 本日のご予約】\n\n'
     + lines.join('\n') + '\n\n個人の予約 ' + n + '件／空き ' + free + '件';
@@ -999,7 +1077,7 @@ function renderRemind(){
   var k = $('remWho').value, b = state.b[k];
   if (!b){ $('remText').value = ''; return; }
   var hw = (state.rec[b.name] || []).filter(function(x){ return x.hw; }).pop();
-  $('remText').value = b.name + ' さんの保護者さま\n\n今日のレッスンのお知らせです。\n\n' + label(k) + '\n' + COACH[state.days[k.split('-')[0]].coach] + 'コーチ\n'
+  $('remText').value = people(b).filter(function(x){ return x.rel !== 'friend'; }).map(function(x){ return x.name + ' さん'; }).join('、') + 'の保護者さま\n\n今日のレッスンのお知らせです。\n\n' + when(k, b.trial) + '\n' + COACH[state.days[k.split('-')[0]].coach] + 'コーチ\n'
     + (hw ? '\n前回の宿題：' + hw.hw + '\n' : '') + '\n遅れるときやお休みのときは、早めにご連絡ください。\nBaseball Hero Academy';
 }
 function copyText(area, msg){
@@ -1107,16 +1185,21 @@ $('slots').onclick = function(e){
   var b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
   var k = b.dataset.k, list = full(k) ? waits : picked, i = list.indexOf(k);
   if (moving) picked = i >= 0 ? [] : [k];
+  else if (trialOn()){ picked = []; waits = []; if (i < 0) (full(k) ? waits : picked).push(k); }
   else if (i >= 0) list.splice(i, 1); else list.push(k);
   renderSlots(); renderBar();
 };
 $('barBtn').onclick = function(){ if (moving){ doMove(); return; } $('formSec').scrollIntoView({behavior:'smooth', block:'start'}); $('fName').focus({preventScroll:true}); };
 $('submitBtn').onclick = submit;
+$('fCount').onchange = renderMore;
+$('fTrial').onchange = function(){ renderBar(); renderSlots(); };
+$('kidTabs').onclick = function(e){ var b = e.target.closest('button[data-kid]'); if (!b) return; state.kid = +b.dataset.kid; save(); renderGrow(); };
+$('shareCopy').onclick = function(){ copyText($('shareText'), $('shareMsg')); };
 $('myList').onclick = function(e){
   var m = e.target.closest('button[data-move]');
   if (m){ moving = m.dataset.move; picked = []; waits = []; renderParent(); $('moveNote').scrollIntoView({behavior:'smooth', block:'center'}); return; }
   var u = e.target.closest('button[data-unwait]');
-  if (u){ var k = u.dataset.unwait; state.w[k].splice(state.w[k].indexOf(myWait(k)), 1); if (!state.w[k].length) delete state.w[k]; save(); renderParent(); renderCoach(); return; }
+  if (u){ var k = u.dataset.unwait; state.w[k] = state.w[k].filter(function(x){ return !x.mine; }); if (!state.w[k].length) delete state.w[k]; save(); renderParent(); renderCoach(); return; }
   var b = e.target.closest('button[data-cancel]'); if (!b) return;
   if (moving === b.dataset.cancel) moving = null;
   cancel(b.dataset.cancel); save(); renderParent(); renderCoach();
@@ -1192,6 +1275,9 @@ $('setList').onclick = function(e){
 /* ---------- boot ---------- */
 load();
 $('fGrade').innerHTML = GRADES.map(function(g){ return '<option' + (g === '小5' ? ' selected' : '') + '>' + g + '</option>'; }).join('');
+$('fCount').innerHTML = Array.apply(null, Array(PARTY_MAX)).map(function(_, i){ return '<option value="' + (i + 1) + '">' + (i + 1) + '人</option>'; }).join('');
+$('shareText').value = '野球教室 Baseball Hero Academy の初回体験レッスン（' + TRIAL_MIN + '分）のご案内です。\n下のページから、空いている日時をそのまま予約できます。\n\n' + location.href.split(/[?#]/)[0] + '?taiken=1\n\nお申込みのときに、紹介者の名前も入れられます（任意）。';
+if (/[?&]taiken=1/.test(location.search)) $('fTrial').checked = true;   // the link carries no names, only that it is for a first trial
 $('recMenu').innerHTML = MENUS.map(function(m){ return '<label><input type="checkbox" value="' + m + '">' + m + '</label>'; }).join('');
 if (state.me){ $('fName').value = state.me.name; $('fGrade').value = state.me.grade; $('fContact').value = state.me.contact; }
 $('demoToday').value = String(state.today);

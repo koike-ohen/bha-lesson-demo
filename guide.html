@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>レッスン予約の試作　使い方と確認のお願い</title>
+<style>
+:root{--navy:#0E1B33;--navy2:#1B2D52;--orange:#F97316;--orange-d:#C2540A;--bg:#F3F5F9;--card:#fff;--line:#D9DEE8;--text:#16202F;--mute:#5B6678;--mine:#FFF3E3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.8}
+h1,h2,h3,p,ul,ol{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.head{background:var(--navy);color:#fff;padding:22px 16px}
+.head small{display:block;color:#F9B872;letter-spacing:.08em;font-size:13px}
+.head h1{font-size:23px;line-height:1.4}
+.head p{color:#C9D4EA;font-size:14px;margin-top:6px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 60px}
+.head .wrap{padding-bottom:0}
+section{margin-top:26px}
+h2{font-size:20px;line-height:1.4;border-left:6px solid var(--orange);padding-left:10px;margin-bottom:10px}
+h3{font-size:17px;margin:14px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px}
+.lead{background:var(--mine);border:1px solid #F5C58C;border-radius:10px;padding:14px 16px}
+.btn{display:inline-block;background:var(--orange);color:#111;font-weight:700;text-decoration:none;border-radius:8px;padding:12px 20px;margin-top:10px}
+ul,ol{padding-left:1.4em}
+li{margin-top:4px}
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 46px;border-bottom:1px solid var(--line);margin:0}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center}
+.tag{display:inline-block;background:var(--navy2);color:#fff;border-radius:4px;padding:0 8px;font-size:13px;font-weight:700;margin-right:6px}
+.tag.o{background:var(--orange);color:#111}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;font-size:15px;line-height:1.6}
+th{background:#EEF1F6;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.q{list-style:none;padding:0;counter-reset:q}
+.q li{counter-increment:q;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 62px;position:relative;margin-top:8px}
+.q li::before{content:"Q" counter(q);position:absolute;left:12px;top:12px;font-weight:900;color:var(--orange-d);font-size:17px}
+.q b{display:block}
+.q span{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:14px}
+.q.cont{counter-reset:q 5}
+.url{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:14px}
+  .wrap{max-width:none;padding:0 0 10px}.head{padding:16px}.head .wrap{padding:0}
+  .lead,.steps li,.q li,tr,.card li{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  table{overflow:visible;border-radius:0}
+  section{margin-top:18px}
+  .q li{margin-top:6px;padding-top:8px;padding-bottom:8px}.q li::before{top:8px}
+  .url{display:block;margin-top:6px;font-weight:700}
+}
+/* Netlify's free-plan badge (63px incl. margin) floats bottom-right; keep our buttons clear of it */
+@media screen{body:has(#nl-badge-frame){padding-bottom:63px}}
+</style>
+</head>
+<body>
+<header class="head"><div class="wrap">
+  <small>BASEBALL HERO ACADEMY</small>
+  <h1>レッスン予約の試作<br>使い方と確認のお願い</h1>
+  <p class="num">2026年12月7日　OhEN Funwork Studios 古池</p>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <div class="lead">
+    <p><b>この試作でできること</b></p>
+    <p>月末の予約受付を、DMと手書きなしで終わらせる形を、実際に触れるようにしました。保護者の画面とコーチの画面の2つがあります。</p>
+    <ul>
+      <li>名前はすべて架空です</li>
+      <li>お使いのスマホ・パソコンの中だけで動きます。実際の予約は入りません</li>
+      <li>何を押しても壊れません。上の「最初に戻す」でいつでも元に戻せます</li>
+    </ul>
+    <a class="btn" href="https://bha.kumamoto-base.com/">試作を開く</a>
+    <p class="url">https://bha.kumamoto-base.com/</p>
+  </div>
+</section>
+
+<section>
+  <h2>まず見てほしい3つ（5分）</h2>
+  <ol class="steps">
+    <li><b>コーチの画面 →「予約開始を再生」を押す</b><br>予定表を出した直後の1時間を早送りで再現します。枠が埋まっていき、重なった方には自動で選び直しを案内します。コーチの返信は0件のままです。</li>
+    <li><b>保護者の画面 → 日にちと時間を選んで申し込む</b><br>押した瞬間に「確定しました」と出ます。埋まった枠は「満」とだけ出て、誰が入れたかは見えません。</li>
+    <li><b>保護者の画面 →「成長の記録」を開く</b><br>測定データ（4項目）、今後の目標、コーチからのフィードバックを保護者が見られる形です。</li>
+  </ol>
+</section>
+
+<section>
+  <h2>画面の切り替え</h2>
+  <div class="card">
+    <p>いちばん上の黒い帯で切り替えます。黒い帯は試作用なので、本番ではなくなります。</p>
+    <table>
+      <tr><th>保護者の画面</th><td>保護者のスマホに出る画面です</td></tr>
+      <tr><th>コーチの画面</th><td>大見さん・谷岡コーチが見る画面です</td></tr>
+      <tr><th>最初に戻す</th><td>入れた予約や記録を消して、開いたときの状態に戻します</td></tr>
+      <tr><th>同時の申込みを再現する</th><td>チェックを入れて申し込むと、選んだ枠の1つを「直前にほかの方が取った」想定にします。ひと足遅かった保護者に何が見えるかを確かめられます</td></tr>
+      <tr><th>今日の日付の想定</th><td>1月10日や20日に変えると、変更・取り消しの期限を過ぎたときの見え方を確かめられます</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>保護者の画面</h2>
+  <div class="card">
+    <h3><span class="tag o">1</span>予約する</h3>
+    <ul>
+      <li>カレンダーの日にちを押すと、その日の枠が出ます。「残」は空いている枠の数です</li>
+      <li>空いている枠を押して選びます。別の日もまとめて選べます</li>
+      <li>選手のお名前・学年・Instagramのお名前を入れて申し込むと、その場で結果が出ます</li>
+      <li>「満」の枠を押すと、空き待ちに入れます。空いたら順番に自動で確定します</li>
+      <li>土曜の中学生硬式グループも、ここから予約できます。定員は5人で、「残り3人」のように空きの人数が出ます</li>
+      <li>下に「ご自分の予約」が出て、期限までは日の変更と取り消しが自分でできます</li>
+    </ul>
+    <h3><span class="tag o">2</span>成長の記録</h3>
+    <ul>
+      <li>測定データ（JUMP BOX・メディシン投げ・球速・スイングスピード）の最新と4回分の記録、今後の目標、コーチからのフィードバックが出ます</li>
+      <li>「おうちの宿題」に印を付けると、コーチの画面に「やった」と出ます</li>
+      <li>「フォームの見くらべ」は、初回といまの動画を左右に並べる場所です。試作では枠だけです</li>
+      <li>本番では、ご自分のお子さまの分だけが見えます</li>
+    </ul>
+    <h3><span class="tag o">3</span>動画で相談</h3>
+    <ul>
+      <li>見てほしいところを書いて送ると、コーチの画面の「動画の相談」に並びます</li>
+      <li>コーチが返信すると、この画面に返事が出ます。返信の目安の日数も出ます</li>
+      <li>試作では動画そのものは送られません</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>コーチの画面</h2>
+  <table>
+    <tr><th>予約表</th><td>ノートの代わりです。誰がどの枠に入ったかが一覧で出ます。「予約開始を再生」もここにあります。空き待ちの人数も出て、「取り消して繰り上げ」を押すと次の方に自動で決まります</td></tr>
+    <tr><th>レッスン記録</th><td>日にちと選手を選び、やった内容・気づいたこと・次回やること・おうちの宿題を残します。記録すると保護者の「成長の記録」にも出ます。「測定データを入力する」で、測定の数値と今後の目標を入れられます</td></tr>
+    <tr><th>動画の相談</th><td>保護者からの相談が1か所に並びます。返信していないものが上です</td></tr>
+    <tr><th>今日の連絡</th><td>その日の予約を、コーチ・スタッフへ送る文章にします。本番では毎朝自動で届ける形にできます。保護者へ送る当日の朝のお知らせ文も作れます</td></tr>
+    <tr><th>残り枠のお知らせ</th><td>空いている枠から、Instagramに載せる文章を作ります</td></tr>
+    <tr><th>枠の設定</th><td>日ごとのコーチ・休み・時刻表（平日・特別・土曜・日曜の4種類）を変えられます。「＋4枠目を追加」を押すと、その日の枠を増やせます（予約が入っている日でも足せます）。受付を始める日時もここで決めます。「受付前」にすると、保護者には開始の日時だけが見えます。変更・取り消しの期限と、動画の返信の目安も変えられます</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>確認のお願い</h2>
+  <p>触ってみて、欲しい機能・要らないところ・色や文字の好みを、箇条書きでそのまま送ってください。まとめていただく必要はありません。</p>
+
+  <h3>まず教えてほしい5つ</h3>
+  <ol class="q">
+    <li><b>予約の受付は、毎月何日の何時に始めますか</b><span>在籍の生徒を先に、体験の方をあとに、のような順番は要りますか。</span></li>
+    <li><b>1人が月に取れる枠に上限はありますか</b><span>試作は1人3枠までで再生しています。</span></li>
+    <li><b>保護者に見せてよい範囲はどこまでですか</b><span>コーチの「気づいたこと」はそのまま見せてよいですか。コーチだけのメモ欄も要りますか。</span></li>
+    <li><b>動画の相談は、どんな決まりで受けますか</b><span>受ける曜日や本数、返信するコーチ、無料のままにするかどうか。返信の目安は仮に3日以内と出しています。</span></li>
+    <li><b>色・文字・全体の雰囲気はどうですか</b><span>いまは公式サイトに合わせた紺とオレンジです。</span></li>
+  </ol>
+
+  <h3>本番にするときに決めること</h3>
+  <ol class="q cont">
+    <li><b>本人確認の方法</b><span>成長の記録を保護者に見せるには、生徒ごとの番号（または合言葉）が要ります。</span></li>
+    <li><b>変更・取り消しの期限</b><span>試作は仮に2日前までにしています。保護者が自分で取り消せるのは何日前までにしますか。</span></li>
+    <li><b>空き待ち</b><span>埋まった枠に「空いたら連絡がほしい」を受けますか。試作は、空いたら順番に自動で確定する形です。先に保護者へ確かめてから確定する形にもできます。</span></li>
+    <li><b>土曜の中学生硬式グループ</b><span>定員5人で予約できるようにしました。申し込めるのは中学生だけにしますか。</span></li>
+    <li><b>測定データの項目</b><span>4項目・4回分でよいですか。メディシン投げの記録は、重さ（kg）でよいですか。投げた距離（m）も残しますか。</span></li>
+    <li><b>試合の成績・計測機器のデータ</b><span>どの数値を載せたいですか。計測機器から出せるデータを一度見せてください。</span></li>
+    <li><b>動画の置き場所と残す期間</b><span>動画は容量が大きいので、保存先を決めます。</span></li>
+    <li><b>「今日の連絡」の届け先</b><span>誰に、何時に、何で届けますか（LINE・メールなど）。</span></li>
+    <li><b>保護者へのお知らせ</b><span>確定の連絡はInstagramのままにしますか。LINEやメールも使いますか。</span></li>
+    <li><b>月謝・回数券との関係</b><span>予約と支払いの照合まで入れますか。</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2>まだ入っていないもの</h2>
+  <div class="card">
+    <ul>
+      <li>動画そのものの送信と保存（フォームの見くらべを含む）</li>
+      <li>試合の成績・年間打率、計測機器のデータの取り込み</li>
+      <li>能力カード（ミート・パワーなどのランク）。教室の測定データがたまってから</li>
+      <li>受付開始の時刻での自動切り替え（試作は手で切り替えます）</li>
+      <li>本人確認、保護者・スタッフへの自動のお知らせ</li>
+    </ul>
+    <p class="note" style="margin-top:8px">ご返事をいただいたら、優先の高いものから足していきます。本番の作り（どこにデータを置くか）は、別の資料でご相談します。</p>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

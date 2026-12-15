@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Baseball Hero Academy レッスン予約（試作デモ）</title>
+<style>
+:root{
+  --navy:#0E1B33; --navy2:#1B2D52; --orange:#F97316; --orange-d:#C2540A; --teal:#0F8F7E;
+  --bg:#F3F5F9; --card:#FFFFFF; --line:#D9DEE8; --text:#16202F; --mute:#5B6678;
+  --ok:#0F7B4B; --okbg:#E6F5EC; --ng:#B42318; --ngbg:#FDECEA; --mine:#FFF3E3;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.7}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* demo band: everything that disappears in production lives here */
+.band{background:#111;color:#fff;padding:10px 12px;position:sticky;top:0;z-index:20}
+.band-in{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.band b{background:var(--orange);color:#111;padding:2px 8px;border-radius:4px;font-size:14px}
+.band span{font-size:14px;color:#D5D9E0;flex:1 1 220px;line-height:1.5}
+.band button{background:#2A2F3A;color:#fff;border:1px solid #4A5160;border-radius:6px;padding:8px 12px;font-size:14px}
+.band button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff;font-weight:700}
+.band label{font-size:14px;color:#D5D9E0;display:flex;gap:6px;align-items:center;flex-basis:100%}
+
+.view{display:none}.view.on{display:block}
+.head{background:var(--navy);color:#fff;padding:18px 16px}
+.head small{display:block;color:#F9B872;letter-spacing:.08em;font-size:13px}
+.head h1{font-size:21px;line-height:1.4}
+
+/* parent */
+.p-wrap{max-width:480px;margin:0 auto;padding:0 0 110px}
+.sec{padding:16px}
+.sec h2{font-size:17px;margin-bottom:8px}
+.note{color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:8px 0 0}
+.chip{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;line-height:1.6;color:#fff;font-weight:700}
+.c-omi{background:var(--navy2)}.c-tani{background:var(--teal)}.c-off{background:#8A93A3}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{text-align:center;font-size:13px;color:var(--mute);padding:2px 0}
+.dow.sun{color:#C0352B}.dow.sat{color:#2456B8}
+.day{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 2px 5px;min-height:66px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.3}
+.day .d{font-weight:700;font-size:15px}
+.day .left{font-size:12px;color:var(--ok);font-weight:700}
+.day.full .left{color:var(--mute);font-weight:400}
+.day.off{background:#E9ECF2;color:var(--mute);cursor:default}
+.day.sel{border:2px solid var(--orange);padding:3px 1px 4px}
+.day.has-mine{background:var(--mine)}
+.blank{min-height:66px}
+.slots{display:grid;gap:8px;margin-top:10px}
+.slot{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:12px;text-align:left;width:100%}
+.slot .no{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.slot .t{flex:1}
+.slot .st{font-size:14px;font-weight:700;color:var(--ok);white-space:nowrap}
+.early+.early{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.early.open{color:var(--ok)}
+.slot.taken{background:#ECEFF4;color:var(--mute);cursor:default}
+.slot.taken .no{background:#9AA3B2}.slot.taken .st{color:var(--mute)}
+.slot.picked{border:2px solid var(--orange);padding:11px;background:var(--mine)}
+.slot.picked .st{color:var(--orange-d)}
+.slot.mine{background:var(--mine);cursor:default}.slot.mine .st{color:var(--orange-d)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;z-index:10}
+.bar-in{max-width:480px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar-in p{flex:1;font-size:14px;line-height:1.4}
+.btn{background:var(--orange);color:#111;border:0;border-radius:8px;padding:13px 18px;font-weight:700}
+.btn:disabled{background:#D3D8E0;color:#7A8494;cursor:default}
+.btn.sub{background:#fff;border:1px solid var(--navy);color:var(--navy)}
+.btn.small{padding:7px 12px;font-size:14px}
+.field{margin-top:12px}
+.field label{display:block;font-size:14px;color:var(--mute)}
+.field input,.field select,.field textarea{width:100%;border:1px solid #AEB6C4;border-radius:6px;padding:10px;background:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.res{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:8px;margin-top:8px}
+.res.ok{background:var(--okbg)}.res.ng{background:var(--ngbg)}
+.res b{display:block}.res.ok b{color:var(--ok)}.res.ng b{color:var(--ng)}
+.res svg{flex:none;margin-top:3px}
+.mylist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.mylist li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.mylist li span{flex:1;line-height:1.4}
+
+/* coach */
+.c-wrap{max-width:1040px;margin:0 auto;padding:0 16px 60px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0}
+.vs div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.vs small{display:block;color:var(--mute);font-size:13px}
+.vs b{font-size:18px;line-height:1.4;display:block}
+.vs .now b{color:var(--orange-d)}
+.vs svg{color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.tile b{font-size:26px;line-height:1.3}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 12px}
+.tabs button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.tab{display:none}.tab.on{display:block}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;font-size:14px;vertical-align:top;line-height:1.45}
+th{background:#EEF1F6;font-weight:700;white-space:nowrap}
+td.open{color:var(--ok)}td.none{color:#A0A8B5}
+td.flash{animation:fl 1.2s}
+@keyframes fl{from{background:#FFE2B8}to{background:transparent}}
+tr.offrow td{background:#F1F3F7;color:var(--mute)}
+.feed{background:#0E1B33;color:#DCE4F2;border-radius:10px;padding:10px 12px;height:210px;overflow:auto;font-size:14px;line-height:1.6}
+.feed .ok{color:#7EE2A8}.feed .ng{color:#FFB98A}
+.rush{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.checks label{border:1px solid #AEB6C4;border-radius:999px;padding:4px 12px;background:#fff;font-size:15px;color:var(--text)}
+.checks input{margin-right:4px}
+.hist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.hist li{border-left:4px solid var(--navy2);background:#fff;border-radius:0 8px 8px 0;padding:8px 10px;font-size:15px}
+.hist small{color:var(--mute)}
+/* measurement sheet: laid out after the academy's own paper form */
+.two>div{min-width:0}
+.ms{background:linear-gradient(165deg,#0A1A3A,#123A73 60%,#0E2550);color:#fff;border:1px solid #4FA8E8;border-radius:12px;padding:14px;margin-top:8px}
+.ms-t{font-size:21px;font-weight:700;font-style:italic;line-height:1.3}.ms-t small{font-size:15px}
+.ms-en{font-size:12px;letter-spacing:.35em;color:#9CC9F0}
+.ms-who{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ms-who span{border:1px solid #4FA8E8;border-radius:6px;padding:3px 10px 3px 4px;font-weight:700}
+.ms-who i{font-style:normal;font-size:12px;background:#fff;color:#0E2550;border-radius:4px;padding:2px 6px;margin-right:8px}
+.ms h4{margin:14px 0 6px;font-size:16px;font-style:italic}
+.ms table{min-width:0;table-layout:fixed;border-radius:8px;overflow:hidden}
+.ms th,.ms td{border:1px solid #2F5D96;padding:7px 4px;text-align:center;vertical-align:middle;font-size:13px;line-height:1.35}
+.ms th{background:#0D2C5C;color:#fff;white-space:normal}.ms tbody th{text-align:left;padding-left:8px}
+.ms th small{display:block;font-weight:400;font-size:12px;color:#BBD6F2}
+.ms td{background:#EEF3FA;color:#0E1B33}.ms td b{font-size:18px}.ms td small{font-size:12px}
+.ms .up{color:#0B7A4B;font-weight:700}.ms .down{color:#A33A12;font-weight:700}
+.ms-goal{background:#DCE8F6;color:#0E1B33;border-radius:8px;min-height:56px;padding:8px 10px;white-space:pre-wrap}
+.ms-in{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ms-in .field{min-width:0}.ms-in input,.ms-in select{width:100%}
+/* parent sub-pages, video questions, opening notice */
+.pnav{display:flex;gap:6px;padding:10px 16px 0;max-width:480px;margin:0 auto}
+.pnav button{flex:1;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 4px;font-size:15px}
+.pnav button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.ptab{display:none}.ptab.on{display:block}
+.notice{background:#FFF3E3;border:1px solid #F5C58C;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.vcmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.vbox{background:#0E1B33;color:#fff;border-radius:8px;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;text-align:center;padding:8px;line-height:1.5}
+.q{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.q-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.q-head b{flex:1 1 auto}
+.q .ans{background:var(--okbg);border-radius:8px;padding:8px 10px;margin-top:8px}
+.q textarea{width:100%;border:1px solid #AEB6C4;border-radius:6px;padding:8px;margin-top:8px;background:#fff}
+.tag{display:inline-block;border-radius:4px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.tag.wait{background:#FFE9CC;color:#8A4B00}.tag.done{background:var(--okbg);color:var(--ok)}
+.openset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:720px){.openset{grid-template-columns:minmax(0,1fr)}}
+button.slot.taken{cursor:pointer}button.slot.taken:disabled{cursor:default}
+.slot.wait{border:2px dashed var(--orange);padding:11px;background:var(--mine);color:var(--text)}.slot.wait .st{color:var(--orange-d)}
+.mylist .acts{display:flex;flex-direction:column;gap:5px;flex:none}
+.hw{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.hw label{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.hw input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:var(--orange)}
+.waitn{display:block;color:#8A4B00;font-size:13px;font-weight:700}
+.band select{background:#2A2F3A;color:#fff;border:1px solid #4A5160;border-radius:6px;padding:6px 8px;font-size:14px}
+textarea.post{height:300px;font-size:15px;line-height:1.6}
+.setrow{display:grid;grid-template-columns:86px 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.setrow select{border:1px solid #AEB6C4;border-radius:6px;padding:8px;background:#fff;width:100%}
+.setrow .addslot{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gseat{display:block}
+.setrow select:disabled{background:#EEF1F6;color:var(--mute)}
+@media (max-width:720px){
+  .band{position:static}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rush,.two{grid-template-columns:minmax(0,1fr)}
+  .vs{grid-template-columns:minmax(0,1fr)}.vs svg{transform:rotate(90deg);margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){td.flash{animation:none}}
+/* Netlify's free-plan badge (63px incl. margin) floats bottom-right; keep our buttons clear of it */
+body:has(#nl-badge-frame){padding-bottom:63px}
+@media(max-width:879px){body:has(#nl-badge-frame) .bar{padding-bottom:63px}}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <div class="band-in">
+    <b>試作版</b>
+    <span>名前はすべて架空です。この端末の中だけで動き、実際の予約は入りません。</span>
+    <button type="button" id="goParent" aria-pressed="true">保護者の画面</button>
+    <button type="button" id="goCoach" aria-pressed="false">コーチの画面</button>
+    <button type="button" id="resetAll">最初に戻す</button>
+    <label><input type="checkbox" id="raceToggle"> 同時の申込みを再現する（選んだ枠の1つを、直前にほかの方が取った想定にします）</label>
+    <label>今日の日付の想定 <select id="demoToday"><option value="0">受付の日（12月）</option><option value="10">1月10日</option><option value="20">1月20日</option></select></label>
+  </div>
+</div>
+
+<!-- ===================== parent ===================== -->
+<main class="view on" id="vParent">
+  <div class="head"><div class="p-wrap" style="padding:0">
+    <small>BASEBALL HERO ACADEMY</small>
+    <h1><span class="num">2027</span>年<span class="num">1</span>月 個人レッスンのご予約</h1>
+  </div></div>
+  <div class="pnav" role="tablist" id="pnav">
+    <button type="button" role="tab" data-ptab="pBook" aria-selected="true">予約する</button>
+    <button type="button" role="tab" data-ptab="pGrow" aria-selected="false">成長の記録</button>
+    <button type="button" role="tab" data-ptab="pVideo" aria-selected="false">動画で相談</button>
+  </div>
+
+  <div class="p-wrap ptab" id="pGrow">
+    <section class="sec">
+      <h2 id="growTitle">成長の記録</h2>
+      <p class="note" id="growNote"></p>
+      <div id="growCard"></div>
+    </section>
+    <section class="sec">
+      <h2>おうちの宿題</h2>
+      <p class="note">やったら印を付けてください。コーチの画面にも届きます。</p>
+      <ul class="hw" id="growHw"></ul>
+    </section>
+    <section class="sec">
+      <h2>フォームの見くらべ</h2>
+      <p class="note">初回といまの動画を左右に並べます。試作では枠だけ出しています。</p>
+      <div class="vcmp">
+        <div class="vbox"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F9B872" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="#F9B872"/></svg><b>初回</b><span class="num">11月12日</span></div>
+        <div class="vbox"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F9B872" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="#F9B872"/></svg><b>2か月後</b><span class="num">1月14日</span></div>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>コーチからのフィードバック</h2>
+      <ul class="hist" id="growHist"></ul>
+    </section>
+  </div>
+
+  <div class="p-wrap ptab" id="pVideo">
+    <section class="sec">
+      <h2>動画を送って相談する</h2>
+      <p class="note">試合や自主練習の動画を送ると、コーチの返信がこの画面に届きます。<b id="vDays"></b></p>
+      <div class="panel">
+        <div class="field" style="margin-top:0"><label for="vName">選手のお名前</label><input id="vName" autocomplete="off" placeholder="例）野球 太郎"></div>
+        <div class="field"><label for="vFile">動画（試作では送信されません）</label><input id="vFile" type="file" accept="video/*"></div>
+        <div class="field"><label for="vText">見てほしいところ</label><textarea id="vText" rows="3" placeholder="例）今日の試合の打席です。振り遅れる理由が知りたいです。"></textarea></div>
+        <p class="note" id="vErr" style="color:var(--ng);margin-top:8px" role="alert"></p>
+        <button class="btn" type="button" id="vSend" style="width:100%;margin-top:12px">相談を送る</button>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>これまでの相談</h2>
+      <div id="vMine"></div>
+    </section>
+  </div>
+
+  <div class="p-wrap ptab on" id="pBook">
+    <section class="sec">
+      <div id="openNote"></div>
+      <div id="moveNote"></div>
+      <h2>1. 日にちを選ぶ</h2>
+      <div class="cal" id="cal"></div>
+      <p class="legend">
+        <span><i class="chip c-omi">大見</i> 大見コーチ</span>
+        <span id="legTani"><i class="chip c-tani">谷岡</i> 谷岡コーチ</span>
+        <span>「残」は空いている枠の数です</span>
+      </p>
+    </section>
+    <section class="sec" id="slotSec" hidden>
+      <h2 id="slotTitle">2. 時間を選ぶ</h2>
+      <p class="note">空いている枠を押すと選べます。別の日もまとめて選べます。「満」の枠を押すと、空き待ちに入れます。</p>
+      <div class="slots" id="slots"></div>
+    </section>
+    <section class="sec" id="formSec" hidden>
+      <h2>3. お申込み</h2>
+      <div class="panel">
+        <p id="pickSummary"></p>
+        <div class="field"><label for="fName">選手のお名前</label><input id="fName" autocomplete="off" placeholder="例）野球 太郎"></div>
+        <div class="field"><label for="fGrade">学年</label><select id="fGrade"></select></div>
+        <div class="field"><label for="fContact">Instagramのお名前（ご連絡用）</label><input id="fContact" autocomplete="off" placeholder="例）@yakyu_mama"></div>
+        <p class="note" id="formErr" style="color:var(--ng);margin-top:8px" role="alert"></p>
+        <button class="btn" type="button" id="submitBtn" style="width:100%;margin-top:12px">この内容で申し込む</button>
+      </div>
+    </section>
+    <section class="sec" id="resultSec" hidden>
+      <h2>お申込みの結果</h2>
+      <div id="resultBox"></div>
+      <p class="note" style="margin-top:8px">取れなかった枠は、カレンダーから別の枠を選び直すか、同じ枠の空き待ちに入れます。</p>
+    </section>
+    <section class="sec" id="mySec" hidden>
+      <h2>ご自分の予約</h2>
+      <p class="note" id="dueNote"></p>
+      <ul class="mylist" id="myList"></ul>
+    </section>
+  </div>
+  <div class="bar" id="pbar"><div class="bar-in">
+    <p id="barText">日にちを選んでください</p>
+    <button class="btn" type="button" id="barBtn" disabled>申込みへ</button>
+  </div></div>
+</main>
+
+<!-- ===================== coach ===================== -->
+<main class="view" id="vCoach">
+  <div class="head"><div class="c-wrap" style="padding-bottom:0">
+    <small>BASEBALL HERO ACADEMY</small>
+    <h1>コーチの画面　<span class="num">2027</span>年<span class="num">1</span>月</h1>
+  </div></div>
+  <div class="c-wrap">
+    <div class="vs">
+      <div class="now"><small>いま</small><b>DMを見て手書き、埋まっていたら断りの返信。丸1日</b></div>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <div><small>これから</small><b>先着で自動確定。埋まっていた方はその場で選び直し。作業0分</b></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><small>個人レッスンの枠</small><b class="num" id="tTotal">0</b></div>
+      <div class="tile"><small>予約済み</small><b class="num" id="tBooked">0</b></div>
+      <div class="tile"><small>残り</small><b class="num" id="tLeft">0</b></div>
+      <div class="tile"><small>同じ枠の二重予約</small><b class="num" id="tDup">0</b></div>
+    </div>
+    <p class="note num" id="grpNote" style="margin-top:8px"></p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="tSheet" aria-selected="true">予約表</button>
+      <button type="button" role="tab" data-tab="tRec" aria-selected="false">レッスン記録</button>
+      <button type="button" role="tab" data-tab="tVideo" aria-selected="false" id="tabVideo">動画の相談</button>
+      <button type="button" role="tab" data-tab="tToday" aria-selected="false">今日の連絡</button>
+      <button type="button" role="tab" data-tab="tPost" aria-selected="false">残り枠のお知らせ</button>
+      <button type="button" role="tab" data-tab="tSet" aria-selected="false">枠の設定</button>
+    </div>
+
+    <section class="tab on" id="tSheet">
+      <div class="rush">
+        <div class="panel" style="margin-top:0">
+          <h3 style="font-size:17px">予約開始の1時間を早送りで見る</h3>
+          <p class="note">予定表を出した直後の申込みを、架空の保護者で再現します。予約表は空に戻してから始まります。</p>
+          <p style="margin-top:8px"><button class="btn" type="button" id="rushBtn">予約開始を再生</button></p>
+          <p class="note num" id="rushStat" style="margin-top:8px"></p>
+        </div>
+        <div class="feed num" id="feed" aria-live="off"><span style="color:#8FA0BF">ここに申込みの流れが出ます。</span></div>
+      </div>
+      <div id="evBox"></div>
+      <div class="scroll"><table id="sheet"></table></div>
+    </section>
+
+    <section class="tab" id="tRec">
+      <div class="two">
+        <div>
+          <div class="field" style="margin-top:0"><label for="recDay">日にち</label><select id="recDay"></select></div>
+          <div class="field"><label for="recWho">選手</label><select id="recWho"></select></div>
+          <div class="panel">
+            <span class="note">やった内容</span>
+            <div class="checks" id="recMenu"></div>
+            <div class="field"><label for="recMemo">気づいたこと（保護者にも届きます）</label><textarea id="recMemo" rows="2"></textarea></div>
+            <div class="field"><label for="recNext">次回やること</label><input id="recNext"></div>
+            <div class="field"><label for="recHw">おうちの宿題（保護者にも届きます）</label><input id="recHw" placeholder="例）タオルを使った投球の動き 1日20回"></div>
+            <p style="margin-top:12px"><button class="btn" type="button" id="recSave">記録する</button> <span class="note" id="recMsg" role="status"></span></p>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:17px" id="histTitle">これまでの記録</h3>
+          <div id="msCard"></div>
+          <div class="panel">
+            <b>測定データを入力する</b>
+            <p class="note">測った項目だけ入れてください。前に入れた回を選ぶと、直せます。</p>
+            <div class="ms-in">
+              <div class="field"><label for="msRound">何回目の測定か</label><select id="msRound"></select></div>
+              <div class="field"><label for="msDate">測定日</label><input id="msDate" type="date"></div>
+              <div class="field"><label for="ms_jump">JUMP BOX（cm）</label><input id="ms_jump" type="number" inputmode="decimal" step="any" min="0"></div>
+              <div class="field"><label for="ms_med">メディシン投げ（kg）</label><input id="ms_med" type="number" inputmode="decimal" step="any" min="0"></div>
+              <div class="field"><label for="ms_ball">球速（km/h）</label><input id="ms_ball" type="number" inputmode="decimal" step="any" min="0"></div>
+              <div class="field"><label for="ms_swing">スイングスピード（km/h）</label><input id="ms_swing" type="number" inputmode="decimal" step="any" min="0"></div>
+            </div>
+            <div class="field"><label for="msGoal">今後の目標（保護者にも届きます）</label><textarea id="msGoal" rows="2"></textarea></div>
+            <p style="margin-top:12px"><button class="btn" type="button" id="msSave">測定データを保存</button> <span class="note" id="msMsg" role="status"></span></p>
+          </div>
+          <h3 style="font-size:17px;margin-top:18px">レッスンの記録</h3>
+          <ul class="hist" id="hist"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="tVideo">
+      <div class="vs" style="margin-top:0">
+        <div class="now"><small>いま</small><b>土日の夜、LINEに動画が次々届く。通知は120件</b></div>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div><small>これから</small><b>相談が1か所に並ぶ。返信は保護者の画面に届き、あとから見返せる</b></div>
+      </div>
+      <p class="note">返信していない相談が上に並びます。返信すると、保護者の「動画で相談」にすぐ出ます。</p>
+      <div id="vQueue"></div>
+    </section>
+
+    <section class="tab" id="tToday">
+      <p class="note">その日の予約を、コーチとスタッフへ送る文章にします。本番では毎朝、決まった時刻に自動で届けられます。</p>
+      <div class="field"><label for="todayDay">日にち</label><select id="todayDay"></select></div>
+      <div class="field"><label for="todayText">連絡文</label><textarea class="post" id="todayText" readonly style="height:220px"></textarea></div>
+      <p style="margin-top:10px"><button class="btn" type="button" id="todayCopy">文章をコピー</button> <span class="note" id="todayMsg" role="status"></span></p>
+      <h3 style="font-size:17px;margin-top:22px">保護者への当日の朝のお知らせ</h3>
+      <p class="note">忘れてしまうのを防ぐ、レッスン当日の朝に送る文章です。本番ではLINEで自動で届ける形にできます。</p>
+      <div class="field"><label for="remWho">送る相手</label><select id="remWho"></select></div>
+      <div class="field"><label for="remText">お知らせ文</label><textarea class="post" id="remText" readonly style="height:230px"></textarea></div>
+      <p style="margin-top:10px"><button class="btn" type="button" id="remCopy">文章をコピー</button> <span class="note" id="remMsg" role="status"></span></p>
+    </section>
+
+    <section class="tab" id="tPost">
+      <p class="note">予約表の空きから、Instagramに載せる文章を作ります。枠が動くたびに作り直せます。</p>
+      <div class="field"><label for="postCoach">コーチ</label>
+        <select id="postCoach"><option value="omi">大見コーチ</option><option value="tani">谷岡コーチ</option></select></div>
+      <div class="field"><label for="postText">投稿文</label><textarea class="post" id="postText" readonly></textarea></div>
+      <p style="margin-top:10px"><button class="btn" type="button" id="postCopy">文章をコピー</button> <span class="note" id="postMsg" role="status"></span></p>
+    </section>
+
+    <section class="tab" id="tSet">
+      <div class="panel" style="margin:0 0 14px">
+        <h3 style="font-size:17px">予約の受付開始</h3>
+        <p class="note">決めた時刻に一斉に受付を始めます。それまでは、保護者には予定表と開始の日時だけが見えます。</p>
+        <div class="openset">
+          <div class="field"><label for="openAt">受付を始める日時</label><input id="openAt" autocomplete="off"></div>
+          <div class="field"><label for="openState">いまの状態</label>
+            <select id="openState"><option value="1">受付中</option><option value="0">受付前（開始の日時だけ見せる）</option></select></div>
+        </div>
+      </div>
+      <div class="panel" style="margin:0 0 14px">
+        <h3 style="font-size:17px">保護者との決まり</h3>
+        <div class="openset">
+          <div class="field"><label for="dueSel">日の変更・取り消しができるのは</label>
+            <select id="dueSel"><option value="1">前日まで</option><option value="2">2日前まで</option><option value="3">3日前まで</option><option value="7">7日前まで</option></select></div>
+          <div class="field"><label for="vdSel">動画の相談への返信の目安</label>
+            <select id="vdSel"><option value="2">2日以内</option><option value="3">3日以内</option><option value="5">5日以内</option><option value="7">7日以内</option></select></div>
+        </div>
+      </div>
+      <p class="note">その日のコーチと時刻表を選ぶと、保護者の画面にすぐ反映されます。予約が入っている日は変えられません。<br><b>枠を増やすときは「＋4枠目を追加」などのボタンを押してください。</b>予約が入っている日でも足せます。</p>
+      <div id="setList" style="margin-top:8px"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- constants ---------- */
+var YEAR = 2027, MONTH = 1, DAYS = 31, FIRST_DOW = 5; // 2027-01-01 is a Friday
+var DOW = ['日','月','火','水','木','金','土'];
+/* Timetables from the academy's January 2027 schedule (baseball_school_schedule_2027_01-v2.pdf).
+   From 16:10 on, every day shares the same start times. */
+var GROUP_AT = '14:00〜16:00', GROUP_NAME = '中学生硬式グループ', GROUP_CAP = 5;   // one slot shared by up to five players
+var TYPES = {
+  wk:  {name:'平日・4枠', slots:['16:10〜17:20','17:25〜18:35','18:40〜19:50','19:55〜21:05']},
+  sp:  {name:'特別・5枠', slots:['13:40〜14:50','14:55〜16:05','16:10〜17:20','17:25〜18:35','18:40〜19:50']},
+  sat: {name:'土曜・6枠', slots:['12:40〜13:50',GROUP_AT,'16:10〜17:20','17:25〜18:35','18:40〜19:50','19:55〜21:05']},
+  sun: {name:'日曜・3枠', slots:['14:55〜16:05','16:10〜17:20','17:25〜18:35']}
+};
+var COMMON = TYPES.wk.slots;
+var CIRCLED = {1:'①', 2:'②', 3:'③', 4:'④', 5:'⑤', 6:'⑥'};
+var COACH = {omi:'大見', tani:'谷岡', off:'休み'};
+var GRADES = ['小1','小2','小3','小4','小5','小6','中1','中2','中3','高1','高2','高3'];
+var MENUS = ['投球フォーム','打撃フォーム','体の使い方','柔軟','トレーニング','守備'];
+var STORE_KEY = 'bha-demo-v3';
+var OPEN_AT_DEFAULT = '12月23日（水）12:00';   // the academy posts next month's schedule in the 4th week
+var RUSH_LEAVE_OPEN = 9;      // stop the replay with a few slots left so the "remaining slots" post has content
+var RUSH_TICK_MS = 55;
+var SEED_FILL_RATIO = 0.6;    // how full the month looks when the demo is first opened
+var MAX_PER_PLAYER = 3;
+var DUE_DEFAULT = 2, VIDEO_DAYS_DEFAULT = 3;   // placeholders until the academy decides
+var SAMPLE_HW = 'タオルを使った投球の動き 1日20回';
+
+/* fictional players: surname x given name, never real customers */
+var SEI = ['青葉','赤星','泉','岩瀬','上原','江藤','大空','柏木','北見','黒木','小松','桜井','白石','杉浦','高瀬','千葉','辻','戸田','長瀬','西野','野口','浜田','日向','藤崎','星野','真柴','水野','森下','矢野','若葉'];
+var MEI = ['はると','そうた','ゆうま','りく','こうき','たいが','れん','かいと','しゅん','だいち'];
+
+/* ---------- state ---------- */
+var state;
+function rng(seed){ // mulberry32: same demo data on every machine
+  return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function defaultDays(){
+  // Omi-san confirmed on 2026-12-16 that he coaches every January day; the second coach stays selectable for later months.
+  var days = {}, special = {4:1, 11:1}, off = {1:1, 2:1, 3:1, 18:1, 19:1, 20:1, 21:1, 25:1, 26:1, 27:1, 28:1};
+  for (var d = 1; d <= DAYS; d++){
+    var w = (FIRST_DOW + d - 1) % 7;
+    days[d] = {coach: off[d] ? 'off' : 'omi', type: special[d] ? 'sp' : w === 6 ? 'sat' : w === 0 ? 'sun' : 'wk'};
+  }
+  return days;
+}
+function coaches(who){ return Object.keys(state.days).some(function(d){ return state.days[d].coach === who; }); }
+function slotsOf(d){ return state.days[d].coach === 'off' ? [] : TYPES[state.days[d].type].slots.concat(state.days[d].extra || []); }
+/* Staff can append the next start time of the common timetable to a day. Appending keeps existing slot numbers, so bookings never shift. */
+function nextSlot(d){ var s = slotsOf(d), i = COMMON.indexOf(s[s.length - 1]); return i < 0 ? '' : COMMON[i + 1] || ''; }
+function timeOf(d, n){ return slotsOf(d)[n - 1]; }
+function isGroup(d, n){ return timeOf(d, n) === GROUP_AT; }
+/* A slot is "day-number". A group slot holds seats "day-number.1" to ".5"; bookings live on seats, waiting lists on the slot. */
+function slotNo(key){ return Math.floor(+key.split('-')[1]); }
+function slotKey(key){ return key.split('-')[0] + '-' + slotNo(key); }
+function isGroupKey(key){ return isGroup(+key.split('-')[0], slotNo(key)); }
+function seats(slot){
+  if (!isGroupKey(slot)) return [slot];
+  var k = []; for (var i = 1; i <= GROUP_CAP; i++) k.push(slot + '.' + i); return k;
+}
+function takenSeats(slot){ return seats(slot).filter(function(k){ return state.b[k]; }); }
+function full(slot){ return takenSeats(slot).length === seats(slot).length; }
+function mineIn(slot){ return takenSeats(slot).some(function(k){ return state.b[k].mine; }); }
+function bookedOn(d){ var k = []; for (var s = 1; s <= slotsOf(d).length; s++) k = k.concat(takenSeats(d + '-' + s)); return k; }
+function groupKeys(){ var k = []; for (var d = 1; d <= DAYS; d++) for (var s = 1; s <= slotsOf(d).length; s++) if (isGroup(d, s)) k.push(d + '-' + s); return k; }
+function soloCount(){ return Object.keys(state.b).filter(function(k){ return !isGroupKey(k); }).length; }
+function players(){
+  var r = rng(7), list = [];
+  for (var i = 0; i < 60; i++){
+    list.push({name: SEI[i % SEI.length] + ' ' + MEI[Math.floor(r() * MEI.length)], grade: GRADES[2 + Math.floor(r() * 9)]});
+  }
+  return list;
+}
+var PLAYERS = players();
+PLAYERS[0].grade = '中2';   // same sample pupil as on the academy's measurement form
+function allKeys(){
+  var k = [];
+  for (var d = 1; d <= DAYS; d++) for (var s = 1; s <= slotsOf(d).length; s++) if (!isGroup(d, s)) k.push(d + '-' + s);
+  return k;
+}
+function freshState(){
+  state = {days: defaultDays(), b: {}, log: [], rec: {}, me: null, open: true, openAt: OPEN_AT_DEFAULT, vseq: 10, vq: [
+    {id:1, name:PLAYERS[3].name, grade:PLAYERS[3].grade, at:'12/5（土）19:02', file:'試合_第2打席.mp4', text:'今日の試合の打席です。振り遅れる理由が知りたいです。', mine:false, reply:''},
+    {id:2, name:PLAYERS[8].name, grade:PLAYERS[8].grade, at:'12/5（土）19:10', file:'ブルペン.mp4', text:'投げ終わりに体が一塁側へ流れます。直し方はありますか。', mine:false, reply:''},
+    {id:3, name:PLAYERS[12].name, grade:PLAYERS[12].grade, at:'12/5（土）19:24', file:'素振り.mp4', text:'家での素振りです。先週教わった形になっていますか。', mine:false, reply:''},
+    {id:4, name:PLAYERS[20].name, grade:PLAYERS[20].grade, at:'12/6（日）18:40', file:'守備練習.mp4', text:'ゴロの入り方を見てください。', mine:false, reply:''},
+    {id:5, name:PLAYERS[0].name, grade:PLAYERS[0].grade, at:'12/6（日）20:05', file:'ピッチング.mp4', text:'球速は上がりましたが、高めに浮きます。', mine:false, reply:'踏み出した足のひざが早く伸びています。次回のレッスンで、着地してから回る順番をもう一度やりましょう。'}
+  ]};
+  // pre-fill part of the month so the parent screen shows a realistic mix of open and taken slots
+  var r = rng(20270101), keys = allKeys(), count = {}, target = Math.floor(keys.length * SEED_FILL_RATIO), guard = 0;
+  while (Object.keys(state.b).length < target && guard++ < 5000){
+    var p = PLAYERS[Math.floor(r() * PLAYERS.length)], key = keys[Math.floor(r() * keys.length)];
+    if ((count[p.name] || 0) >= MAX_PER_PLAYER) continue;
+    if (tryBook(key, {name:p.name, grade:p.grade, contact:'', mine:false})) count[p.name] = (count[p.name] || 0) + 1;
+  }
+  // a little history so the lesson-record tab is not empty
+  var first = PLAYERS[0].name, second = PLAYERS[1].name;
+  state.rec[first] = [
+    {d:'11/12', menu:['投球フォーム','体の使い方'], memo:'踏み出す足が開くのが早い', next:'回転を先に覚える'},
+    {d:'11/26', menu:['投球フォーム'], memo:'回転でひじが前に出るようになった', next:'下半身のトレーニング'},
+    {d:'12/10', menu:['投球フォーム','トレーニング'], memo:'体重移動が安定', next:'変化球の握り'}
+  ];
+  state.rec[second] = [{d:'12/5', menu:['打撃フォーム','柔軟'], memo:'股関節が硬い。自宅ストレッチを案内', next:'スイングの軌道', hw:'股関節のストレッチ 寝る前に3分', done:true}];
+  upgrade();
+  Object.keys(state.b).sort(byKey).slice(4, 6).forEach(function(k, i){ var p = PLAYERS[40 + i]; state.w[k] = [{name:p.name, grade:p.grade, contact:'', mine:false}]; });
+}
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* private mode: demo still works in memory */ } }
+/* Demos saved before the waitlist/homework update lack these fields; fill them in and keep what the visitor entered. */
+function upgrade(){
+  state.w = state.w || {}; state.ev = state.ev || []; state.today = state.today || 0;
+  // Demos opened before the coach was confirmed hold placeholder coaches; correct them once, keep the rest.
+  if (!state.coachFixed){ for (var d in state.days) if (state.days[d].coach === 'tani') state.days[d].coach = 'omi'; state.coachFixed = true; }
+  // The ability card was replaced by the measurement sheet. The first player stays blank like the paper form; the player of the first booked slot shows a filled example.
+  if (!state.ms){
+    state.ms = {}; delete state.ab;
+    (state.rec[PLAYERS[0].name] || []).forEach(function(x){ if (['11/12','11/26','12/10'].indexOf(x.d) >= 0){ delete x.speed; delete x.bat; } });
+    var ex = emptyMs(); ex.goal = '4回目の測定までに球速100km/h';
+    ex.rounds[0] = {d:'2026-11-07', jump:41, med:3, ball:88, swing:92}; ex.rounds[1] = {d:'2026-12-05', jump:44, med:3, ball:91, swing:97};
+    var booked = Object.keys(state.b).sort(byKey).map(function(k){ return state.b[k]; });
+    booked.forEach(function(b){ if (b.name === PLAYERS[0].name && !b.mine) b.grade = PLAYERS[0].grade; });
+    var sample = booked.filter(function(b){ return b.name !== PLAYERS[0].name && !b.mine; })[0];
+    if (sample) state.ms[sample.name] = ex;
+  }
+  if (!state.grp){
+    state.grp = true;
+    var jr = PLAYERS.filter(function(p, i){ return /^中/.test(p.grade) && PLAYERS.map(function(x){ return x.name; }).indexOf(p.name) === i; });
+    groupKeys().forEach(function(k, i){ for (var j = 0; j < [5, 3, 1][i]; j++) tryBook(k, {name:jr[(i * 3 + j) % jr.length].name, grade:jr[(i * 3 + j) % jr.length].grade, contact:'', mine:false}); });
+  }
+  state.due = state.due || DUE_DEFAULT; state.vdays = state.vdays || VIDEO_DAYS_DEFAULT;
+  (state.rec[PLAYERS[0].name] || []).forEach(function(x){ if (x.d === '12/10' && x.hw === undefined) x.hw = SAMPLE_HW; });
+}
+function load(){
+  try { var raw = localStorage.getItem(STORE_KEY); if (raw) { state = JSON.parse(raw); upgrade(); return; } } catch (e) { /* fall through */ }
+  freshState();
+}
+
+/* First come, first served. In production this check-and-write runs inside a server-side lock. */
+function tryBook(key, who){
+  if (key === slotKey(key)) key = seats(key).filter(function(k){ return !state.b[k]; })[0];   // a group slot gives out its first free seat
+  if (!key || state.b[key]) return false;
+  state.b[key] = who;
+  state.log.push(key);
+  return true;
+}
+function cancel(key){
+  delete state.b[key];
+  var i = state.log.lastIndexOf(key); if (i >= 0) state.log.splice(i, 1);
+  // a freed slot goes to whoever asked first, so nobody has to send or answer a message
+  var slot = slotKey(key), next = (state.w[slot] || []).shift();
+  if (state.w[slot] && !state.w[slot].length) delete state.w[slot];
+  if (next){ next.fromWait = true; tryBook(key, next); state.ev.unshift(label(key) + '　' + next.name + ' さん（' + next.grade + '）が空き待ちから確定'); state.ev = state.ev.slice(0, 5); }
+}
+function passed(d){ return d <= state.today; }
+function canChange(key){ return +key.split('-')[0] - state.today >= state.due; }
+function dueText(){ return state.due === 1 ? '前日' : state.due + '日前'; }
+function myWait(key){ return (state.w[key] || []).filter(function(x){ return x.mine; })[0]; }
+function duplicates(){ // counted from the confirmation log, not from the map, so it is a real check
+  var seen = {}, dup = 0;
+  state.log.forEach(function(k){ if (seen[k]) dup++; seen[k] = 1; });
+  return dup;
+}
+function leftOf(d){ var n = 0; for (var s = 1; s <= slotsOf(d).length; s++) if (!full(d + '-' + s)) n++; return n; }
+function label(key){ var p = key.split('-'); return MONTH + '/' + p[0] + '（' + DOW[(FIRST_DOW + (+p[0]) - 1) % 7] + '）' + CIRCLED[slotNo(key)] + ' ' + timeOf(+p[0], slotNo(key)) + (isGroupKey(key) ? ' ' + GROUP_NAME : ''); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- parent screen ---------- */
+var selDay = null, picked = [], waits = [], moving = null;
+function renderCal(){
+  var h = DOW.map(function(w, i){ return '<div class="dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; }).join('');
+  for (var i = 0; i < FIRST_DOW; i++) h += '<div class="blank"></div>';
+  for (var d = 1; d <= DAYS; d++){
+    var day = state.days[d];
+    if (day.coach === 'off'){ h += '<div class="day off"><span class="d num">' + d + '</span><i class="chip c-off">休み</i></div>'; continue; }
+    var left = leftOf(d), mine = false;
+    for (var s = 1; s <= slotsOf(d).length; s++) if (mineIn(d + '-' + s)) mine = true;
+    h += '<button type="button" class="day' + (left ? '' : ' full') + (selDay === d ? ' sel' : '') + (mine ? ' has-mine' : '') + '" data-d="' + d + '"'
+      + ' aria-label="' + MONTH + '月' + d + '日 ' + COACH[day.coach] + 'コーチ ' + (passed(d) ? '受付終了' : '残り' + left + '枠') + '">'
+      + '<span class="d num">' + d + '</span><i class="chip c-' + day.coach + '">' + COACH[day.coach] + '</i>'
+      + '<span class="left num">' + (passed(d) ? '終了' : left ? '残' + left : '満') + '</span></button>';
+  }
+  $('legTani').hidden = !coaches('tani');
+  $('cal').innerHTML = h;
+}
+function renderSlots(){
+  $('openNote').innerHTML = state.open ? '' : '<div class="notice"><b>受付は <span class="num">' + esc(state.openAt) + '</span> に始まります。</b><br>時間になると、空いている枠を選べるようになります。</div>';
+  $('moveNote').innerHTML = moving ? '<div class="notice"><b class="num">' + esc(label(moving)) + '</b> から変更します。新しい日と時間を選んでください。<br><button type="button" class="btn sub small" id="moveStop" style="margin-top:6px">変更をやめる</button></div>' : '';
+  if (!selDay){ $('slotSec').hidden = true; return; }
+  var day = state.days[selDay], h = '';
+  $('slotSec').hidden = false;
+  $('slotTitle').textContent = '2. 時間を選ぶ　' + MONTH + '月' + selDay + '日（' + DOW[(FIRST_DOW + selDay - 1) % 7] + '）' + COACH[day.coach] + 'コーチ';
+  for (var s = 1; s <= slotsOf(selDay).length; s++){
+    var key = selDay + '-' + s, b = full(key), grp = isGroup(selDay, s), left = seats(key).length - takenSeats(key).length;
+    var cls = 'slot', st = grp ? '残り' + left + '人' : '空き', dis = '';
+    if (mineIn(key)){ cls += ' mine'; st = 'ご予約済み'; dis = ' disabled'; }
+    else if (passed(selDay)){ cls += ' taken'; st = '受付終了'; dis = ' disabled'; }
+    else if (moving && grp !== isGroupKey(moving)){ cls += ' taken'; st = '変更先の対象外'; dis = ' disabled'; }
+    else if (b && myWait(key)){ cls += ' wait'; st = '空き待ち中'; dis = ' disabled'; }
+    else if (b && waits.indexOf(key) >= 0){ cls += ' wait'; st = '空き待ちを選択'; }
+    else if (b){ cls += ' taken'; st = state.open && !moving ? '満・空き待ちする' : '満'; dis = state.open && !moving ? '' : ' disabled'; }   // never show who took it
+    else if (!state.open){ st = '受付前'; dis = ' disabled'; }
+    else if (picked.indexOf(key) >= 0){ cls += ' picked'; st = '選択中'; }
+    h += '<button type="button" class="' + cls + '" data-k="' + key + '"' + dis + '><span class="no num">' + s + '</span>'
+      + '<span class="t num">' + timeOf(selDay, s) + (grp ? '<br><small>' + GROUP_NAME + '（定員' + GROUP_CAP + '人）</small>' : '') + '</span><span class="st">' + st + '</span></button>';
+  }
+  $('slots').innerHTML = h;
+}
+function renderBar(){
+  picked = state.open ? picked.filter(function(k){ return !full(k) && !mineIn(k); }) : [];
+  waits = state.open ? waits.filter(function(k){ return full(k) && !mineIn(k); }) : [];
+  var n = picked.length + waits.length;
+  $('barBtn').disabled = !n; $('barBtn').textContent = moving ? '変更する' : '申込みへ';
+  $('barText').textContent = !state.open ? '受付開始までお待ちください' : moving && n ? '変更先：' + label(picked[0]) : n ? '選んだ枠：' + picked.length + '件' + (waits.length ? '／空き待ち：' + waits.length + '件' : '') : (selDay ? '空いている時間を選んでください' : '日にちを選んでください');
+  $('formSec').hidden = !n || !!moving;
+  $('pickSummary').innerHTML = picked.slice().sort(byKey).map(function(k){ return esc(label(k)); }).concat(waits.slice().sort(byKey).map(function(k){ return '空き待ち　' + esc(label(k)); })).join('<br>');
+}
+function byKey(a, b){ var x = a.split('-'), y = b.split('-'); return (x[0] - y[0]) || (x[1] - y[1]); }
+function renderMine(){
+  var keys = Object.keys(state.b).filter(function(k){ return state.b[k].mine; }).sort(byKey);
+  var wk = Object.keys(state.w).filter(myWait).sort(byKey);
+  $('mySec').hidden = !keys.length && !wk.length;
+  $('dueNote').textContent = '日の変更と取り消しは、' + dueText() + 'までご自分でできます。';
+  $('myList').innerHTML = keys.map(function(k){
+    var b = state.b[k];
+    return '<li><span class="num">' + esc(label(k)) + (b.fromWait ? '<br><b style="color:var(--ok);font-size:14px">空き待ちから確定しました</b>' : '') + '<br><small class="note">' + esc(b.name) + '（' + esc(b.grade) + '）</small></span>'
+      + (canChange(k) ? '<div class="acts"><button type="button" class="btn sub small" data-move="' + k + '">日を変える</button><button type="button" class="btn sub small" data-cancel="' + k + '">取り消す</button></div>'
+        : '<small class="note" style="flex:0 1 7.5em">' + (passed(+k.split('-')[0]) ? '終了' : '期限を過ぎました。教室へご連絡ください') + '</small>') + '</li>';
+  }).concat(wk.map(function(k){
+    return '<li><span class="num">' + esc(label(k)) + '<br><small class="note">空き待ち ' + (state.w[k].indexOf(myWait(k)) + 1) + '番目。空いたら自動で確定します</small></span><button type="button" class="btn sub small" data-unwait="' + k + '">やめる</button></li>';
+  })).join('');
+}
+function doMove(){
+  var to = picked[0], from = moving, b = state.b[from];
+  if (!b || !to) return;
+  var ok = canChange(from) && tryBook(to, {name:b.name, grade:b.grade, contact:b.contact, mine:true});
+  if (ok) cancel(from);   // take the new slot first, so a failed move never loses the old one
+  moving = null; picked = []; save();
+  $('resultBox').innerHTML = ok ? '<div class="res ok">' + ICON_OK + '<p><b>変更しました</b><span class="num">' + esc(label(from)) + ' から<br>' + esc(label(to)) + ' へ</span></p></div>'
+    : '<div class="res ng">' + ICON_NG + '<p><b>変更できませんでした</b>元の予約はそのままです。</p></div>';
+  $('resultSec').hidden = false; renderParent(); renderCoach();
+  $('resultSec').scrollIntoView({behavior:'smooth', block:'start'});
+}
+/* Growth page: a parent sees only their own child. Until a record exists for them, a fictional sample is shown. */
+function growWho(){ return state.me && ((state.rec[state.me.name] || []).length || hasMs(state.me.name)) ? state.me.name : PLAYERS[0].name; }
+function renderGrow(){
+  var who = growWho(), own = !!state.me && who === state.me.name;
+  $('growTitle').textContent = who + ' さんの成長の記録';
+  $('growNote').textContent = own ? 'ご自分のお子さまの記録だけが見えます。' : '見本として架空の選手の記録を出しています。本番では、ご自分のお子さまの記録だけが見えます。';
+  $('growCard').innerHTML = msHTML(who); $('growHist').innerHTML = histHTML(who);
+  var hw = (state.rec[who] || []).map(function(x, i){ return x.hw ? '<li><label><input type="checkbox" data-hw="' + i + '"' + (x.done ? ' checked' : '') + '><span>' + esc(x.hw) + '<br><small class="note num">' + esc(x.d) + ' のレッスンから</small></span></label></li>' : ''; }).reverse().join('');
+  $('growHw').innerHTML = hw || '<li class="note">いまは宿題はありません。</li>';
+}
+function qHTML(q, forCoach){
+  var h = '<div class="q"><div class="q-head"><b>' + esc(q.name) + '（' + esc(q.grade) + '）</b><small class="note num">' + esc(q.at) + '</small>'
+    + '<span class="tag ' + (q.reply ? 'done">返信あり' : 'wait">返信待ち') + '</span></div>'
+    + '<small class="note">動画：' + esc(q.file) + '</small><br>' + esc(q.text);
+  if (q.reply) h += '<div class="ans"><small class="note">コーチより</small><br>' + esc(q.reply) + '</div>';
+  else if (!forCoach) h += '<br><small class="note">返信の目安：' + state.vdays + '日以内</small>';
+  else h += '<textarea rows="2" id="rep' + q.id + '" aria-label="' + esc(q.name) + ' さんへの返信"></textarea>'
+    + '<p style="margin-top:8px"><button type="button" class="btn small" data-reply="' + q.id + '">返信する</button></p>';
+  return h + '</div>';
+}
+function renderVideoMine(){
+  $('vDays').textContent = '返信の目安は' + state.vdays + '日以内です。';
+  var mine = state.vq.filter(function(q){ return q.mine; }).reverse();
+  $('vMine').innerHTML = mine.length ? mine.map(function(q){ return qHTML(q, false); }).join('') : '<p class="note">まだ相談はありません。</p>';
+}
+function sendVideo(){
+  var name = $('vName').value.trim(), text = $('vText').value.trim(), f = $('vFile').files[0];
+  if (!name || !text){ $('vErr').textContent = '選手のお名前と、見てほしいところを入れてください。'; return; }
+  $('vErr').textContent = '';
+  state.vq.push({id: ++state.vseq, name: name, grade: state.me ? state.me.grade : $('fGrade').value, at: 'たったいま', file: f ? f.name : '（動画なし）', text: text, mine: true, reply: ''});
+  $('vText').value = ''; $('vFile').value = ''; save(); renderVideoMine(); renderCoach();
+}
+function renderParent(){ renderCal(); renderSlots(); renderBar(); renderMine(); renderGrow(); renderVideoMine(); }
+
+var ICON_OK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F7B4B" stroke-width="2.4" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+var ICON_NG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function submit(){
+  var name = $('fName').value.trim(), contact = $('fContact').value.trim(), grade = $('fGrade').value;
+  if (!name || !contact){ $('formErr').textContent = '選手のお名前とInstagramのお名前を入れてください。'; return; }
+  $('formErr').textContent = '';
+  var want = picked.slice().sort(byKey);
+  // Demo-only: another parent gets one of the chosen slots a moment earlier, to show what the late one sees.
+  if ($('raceToggle').checked && want.length){
+    var other = PLAYERS[(want.length * 7 + (+want[0].split('-')[0])) % PLAYERS.length];
+    while (tryBook(want[want.length - 1], {name:other.name, grade:other.grade, contact:'', mine:false})) other = PLAYERS[(PLAYERS.indexOf(other) + 1) % PLAYERS.length];   // a group slot has to lose all its seats
+  }
+  var html = '';
+  want.forEach(function(k){
+    var ok = tryBook(k, {name:name, grade:grade, contact:contact, mine:true});
+    html += ok
+      ? '<div class="res ok">' + ICON_OK + '<p><b>確定しました</b><span class="num">' + esc(label(k)) + '</span></p></div>'
+      : '<div class="res ng">' + ICON_NG + '<p><b>ひと足先に埋まりました</b><span class="num">' + esc(label(k)) + '</span></p></div>';
+  });
+  waits.slice().sort(byKey).forEach(function(k){
+    var who = {name:name, grade:grade, contact:contact, mine:true};
+    if (tryBook(k, who)){ html += '<div class="res ok">' + ICON_OK + '<p><b>空いていたので確定しました</b><span class="num">' + esc(label(k)) + '</span></p></div>'; return; }
+    (state.w[k] = state.w[k] || []).push(who);
+    html += '<div class="res" style="background:var(--mine)"><p><b>空き待ちに入りました（' + state.w[k].length + '番目）</b><span class="num">' + esc(label(k)) + '</span><br><small class="note">空いたら、順番に自動で確定します。</small></p></div>';
+  });
+  state.me = {name:name, grade:grade, contact:contact};
+  picked = []; waits = []; save();
+  $('resultBox').innerHTML = html; $('resultSec').hidden = false;
+  renderParent(); renderCoach();
+  $('resultSec').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- coach screen ---------- */
+function renderTiles(){
+  var total = allKeys().length, booked = soloCount(), g = groupKeys();
+  $('grpNote').textContent = g.length ? '土曜の' + GROUP_NAME + '（定員' + GROUP_CAP + '人）：' + g.map(function(k){ return MONTH + '/' + k.split('-')[0] + ' ' + takenSeats(k).length + '人'; }).join('、') : '';
+  $('tTotal').textContent = total; $('tBooked').textContent = booked; $('tLeft').textContent = total - booked; $('tDup').textContent = duplicates();
+}
+function cellHTML(key){
+  var b = state.b[key];
+  if (!b) return '空き';
+  return esc(b.name) + '<br><small class="note">' + esc(b.grade) + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・空き待ちから' : '') + '</small>'
+    + (state.w[key] ? '<span class="waitn num">空き待ち ' + state.w[key].length + '人</span><button type="button" class="btn sub small" style="padding:3px 8px" data-free="' + key + '">取り消して繰り上げ</button>' : '');
+}
+function groupHTML(slot){
+  var w = (state.w[slot] || []).length;
+  return '<b>' + GROUP_NAME + '　' + takenSeats(slot).length + '/' + GROUP_CAP + '人</b>' + takenSeats(slot).map(function(k){
+    var b = state.b[k];
+    return '<span class="gseat">' + esc(b.name) + ' <small class="note">' + esc(b.grade) + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・空き待ちから' : '') + '</small>'
+      + (w ? ' <button type="button" class="btn sub small" style="padding:3px 8px" data-free="' + k + '">取り消して繰り上げ</button>' : '') + '</span>';
+  }).join('') + (w ? '<span class="waitn num">空き待ち ' + w + '人</span>' : '');
+}
+function renderSheet(flashKey){
+  var h = '<thead><tr><th>日</th><th>コーチ</th><th>16:10より前</th>' + COMMON.map(function(t){ return '<th class="num">' + t + '</th>'; }).join('') + '</tr></thead><tbody>';
+  for (var d = 1; d <= DAYS; d++){
+    var day = state.days[d], w = DOW[(FIRST_DOW + d - 1) % 7];
+    if (day.coach === 'off'){ h += '<tr class="offrow"><td class="num">' + d + '（' + w + '）</td><td colspan="6">休み</td></tr>'; continue; }
+    h += '<tr><td class="num">' + d + '（' + w + '）</td><td><i class="chip c-' + day.coach + '">' + COACH[day.coach] + '</i></td>';
+    var early = '', slots = slotsOf(d);
+    slots.forEach(function(t, i){
+      if (COMMON.indexOf(t) >= 0) return;
+      var key = d + '-' + (i + 1);
+      early += '<div class="early' + (full(key) ? '' : ' open') + (flashKey && key === slotKey(flashKey) ? ' flash' : '') + '"><small class="num">' + t + '</small><br>' + (isGroup(d, i + 1) ? groupHTML(key) : cellHTML(key)) + '</div>';
+    });
+    h += early ? '<td>' + early + '</td>' : '<td class="none">—</td>';
+    COMMON.forEach(function(t){
+      var key = d + '-' + (slots.indexOf(t) + 1);
+      h += slots.indexOf(t) < 0 ? '<td class="none">—</td>' : '<td class="' + (key === flashKey ? 'flash' : state.b[key] ? '' : 'open') + '">' + cellHTML(key) + '</td>';
+    });
+    h += '</tr>';
+  }
+  $('sheet').innerHTML = h + '</tbody>';
+  $('evBox').innerHTML = state.ev.length ? '<div class="notice num"><b>空き待ちからの自動確定</b><br>' + state.ev.map(esc).join('<br>') + '</div>' : '';
+}
+function bookedDays(){ var set = {}; Object.keys(state.b).forEach(function(k){ set[k.split('-')[0]] = 1; }); return Object.keys(set).map(Number).sort(function(a, b){ return a - b; }); }
+function renderRecSelectors(keepDay){
+  var days = bookedDays(), cur = keepDay && days.indexOf(+$('recDay').value) >= 0 ? +$('recDay').value : days[0];
+  $('recDay').innerHTML = days.map(function(d){ return '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>' + MONTH + '月' + d + '日（' + DOW[(FIRST_DOW + d - 1) % 7] + '）' + COACH[state.days[d].coach] + '</option>'; }).join('');
+  renderRecWho();
+}
+function renderRecWho(){
+  var d = +$('recDay').value, h = '';
+  (d ? bookedOn(d) : []).forEach(function(k){ var b = state.b[k]; h += '<option value="' + esc(b.name) + '">' + CIRCLED[slotNo(k)] + ' ' + esc(b.name) + '（' + esc(b.grade) + '）</option>'; });
+  $('recWho').innerHTML = h; renderHist();
+}
+/* ---------- measurement sheet ---------- */
+var METRICS = [
+  {k:'jump',  n:'JUMP BOX',          sub:'垂直跳び',   u:'cm'},
+  {k:'med',   n:'メディシン投げ',     sub:'胸前投げ',   u:'kg'},
+  {k:'ball',  n:'球速',              sub:'ピッチング', u:'km/h'},
+  {k:'swing', n:'スイングスピード',   sub:'',           u:'km/h'}
+];
+var ROUNDS = ['初回測定','2回目','3回目','4回目'];
+function emptyMs(){ return {goal:'', rounds: ROUNDS.map(function(){ return {d:''}; })}; }
+function msOf(who){ return (state.ms && state.ms[who]) || emptyMs(); }
+function hasMs(who){ var m = msOf(who); return !!m.goal || m.rounds.some(function(x){ return x.d; }); }
+function gradeOf(who){
+  var p = PLAYERS.filter(function(x){ return x.name === who; })[0]; if (p) return p.grade;
+  var k = Object.keys(state.b).filter(function(x){ return state.b[x].name === who; })[0]; return k ? state.b[k].grade : '';
+}
+function gradeLong(g){ return String(g || '').replace(/^小(\d)$/, '小学$1年生').replace(/^中(\d)$/, '中学$1年生').replace(/^高(\d)$/, '高校$1年生'); }
+function has(v){ return v !== undefined && v !== ''; }
+function md(iso){ var a = String(iso).split('-'); return a.length === 3 ? +a[1] + '/' + +a[2] : ''; }
+function diffHTML(now, before){
+  if (!has(before)) return '—';
+  var n = Math.round((now - before) * 10) / 10;
+  return n > 0 ? '<span class="up">+' + n + '</span>' : n < 0 ? '<span class="down">' + n + '</span>' : '±0';
+}
+function msHTML(who){
+  if (!who) return '';
+  var m = msOf(who), top = '', hist = '';
+  METRICS.forEach(function(x){
+    var got = m.rounds.filter(function(q){ return has(q[x.k]); }), last = got[got.length - 1], prev = got[got.length - 2];
+    top += '<tr><th scope="row">' + x.n + (x.sub ? '<small>' + x.sub + '</small>' : '') + '</th>'
+      + '<td class="num"><b>' + (last ? esc(last[x.k]) : '—') + '</b> <small>' + x.u + '</small></td>'
+      + '<td class="num">' + (last ? md(last.d) : '—') + '</td><td class="num">' + (last ? diffHTML(+last[x.k], prev ? prev[x.k] : undefined) : '—') + '</td></tr>';
+    hist += '<tr><th scope="row">' + x.n + '<small>' + x.u + '</small></th>' + m.rounds.map(function(q){ return '<td class="num">' + (has(q[x.k]) ? esc(q[x.k]) : '—') + '</td>'; }).join('') + '</tr>';
+  });
+  return '<div class="ms"><p class="ms-t">成長記録<small>（測定データ）</small></p><p class="ms-en" lang="en">GROWTH RECORD</p>'
+    + '<div class="ms-who"><span><i>氏名</i>' + esc(who) + '</span><span><i>学年</i>' + esc(gradeLong(gradeOf(who))) + '</span></div>'
+    + '<table><colgroup><col style="width:36%"><col style="width:27%"><col style="width:17%"><col style="width:20%"></colgroup><thead><tr><th>測定項目</th><th>最新データ</th><th>測定日</th><th>前回からの変化</th></tr></thead><tbody>' + top + '</tbody></table>'
+    + '<h4>測定スケジュール・記録推移</h4><table><colgroup><col style="width:36%"><col><col><col><col></colgroup><thead><tr><th>項目</th>'
+    + m.rounds.map(function(q, i){ return '<th>' + ROUNDS[i].replace('初回測定', '初回<br>測定') + '<small class="num">' + (q.d ? md(q.d) : '—') + '</small></th>'; }).join('') + '</tr></thead><tbody>' + hist + '</tbody></table>'
+    + '<h4>今後の目標</h4><div class="ms-goal">' + esc(m.goal) + '</div></div>';
+}
+function iso(d){ return YEAR + '-' + ('0' + MONTH).slice(-2) + '-' + ('0' + d).slice(-2); }
+function renderMs(round){
+  var who = $('recWho').value, m = msOf(who), next = m.rounds.map(function(q){ return !!q.d; }).indexOf(false);
+  var cur = round !== undefined ? round : next < 0 ? ROUNDS.length - 1 : next;
+  $('msCard').innerHTML = msHTML(who);
+  $('msRound').innerHTML = ROUNDS.map(function(n, i){ return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + n + (m.rounds[i].d ? '（' + md(m.rounds[i].d) + ' 入力済み）' : '') + '</option>'; }).join('');
+  $('msDate').value = m.rounds[cur].d || ($('recDay').value ? iso(+$('recDay').value) : '');
+  METRICS.forEach(function(x){ $('ms_' + x.k).value = has(m.rounds[cur][x.k]) ? m.rounds[cur][x.k] : ''; });
+  $('msGoal').value = m.goal;
+}
+function saveMs(){
+  var who = $('recWho').value, i = +$('msRound').value, q = {d: $('msDate').value}, any = false, bad = false;
+  if (!who){ $('msMsg').textContent = '選手を選んでください。'; return; }
+  METRICS.forEach(function(x){ var el = $('ms_' + x.k); if (el.validity.badInput || +el.value < 0) bad = true; if (el.value !== ''){ q[x.k] = +el.value; any = true; } });
+  if (bad){ $('msMsg').textContent = '数値は0以上の数字で入れてください。'; return; }
+  if (any && !q.d){ $('msMsg').textContent = '測定日を入れてください。'; return; }
+  var m = msOf(who); m.rounds[i] = any ? q : {d:''}; m.goal = $('msGoal').value.trim();   // clearing every value removes that round
+  state.ms = state.ms || {}; state.ms[who] = m;
+  save(); renderMs(i); renderGrow();
+  $('msMsg').textContent = '保存しました。保護者の「成長の記録」にも出ます。';
+}
+function histHTML(who){
+  var list = (state.rec[who] || []).slice().reverse();
+  return list.length ? list.map(function(r){
+    return '<li><small class="num">' + esc(r.d) + (r.speed ? '　球速 ' + esc(r.speed) + 'km/h' : '') + (r.bat ? '　打球 ' + esc(r.bat) + 'km/h' : '') + '</small><br><b>' + esc(r.menu.join('・') || '—') + '</b>'
+      + (r.memo ? '<br>' + esc(r.memo) : '') + (r.next ? '<br><small>次回：' + esc(r.next) + '</small>' : '')
+      + (r.hw ? '<br><small>宿題：' + esc(r.hw) + '</small> <span class="tag ' + (r.done ? 'done">やった' : 'wait">まだ') + '</span>' : '') + '</li>';
+  }).join('') : '<li>まだ記録がありません。</li>';
+}
+function renderHist(){
+  var who = $('recWho').value;
+  renderMs();
+  $('histTitle').textContent = who ? who + ' さんのこれまでの記録' : 'これまでの記録';
+  $('hist').innerHTML = histHTML(who);
+}
+function saveRec(){
+  var who = $('recWho').value, d = $('recDay').value;
+  if (!who){ $('recMsg').textContent = '選手を選んでください。'; return; }
+  var menu = Array.prototype.map.call(document.querySelectorAll('#recMenu input:checked'), function(c){ return c.value; });
+  (state.rec[who] = state.rec[who] || []).push({d: MONTH + '/' + d, menu: menu, memo: $('recMemo').value.trim(), next: $('recNext').value.trim(), hw: $('recHw').value.trim(), done: false});
+  save();
+  Array.prototype.forEach.call(document.querySelectorAll('#recMenu input'), function(c){ c.checked = false; });
+  $('recMemo').value = ''; $('recNext').value = ''; $('recHw').value = '';
+  $('recMsg').textContent = '記録しました。保護者の「成長の記録」にも出ます。'; renderHist(); renderGrow();
+}
+function renderVideoQueue(){
+  var wait = state.vq.filter(function(q){ return !q.reply; }), done = state.vq.filter(function(q){ return q.reply; });
+  $('tabVideo').textContent = '動画の相談' + (wait.length ? '（未返信' + wait.length + '）' : '');
+  $('vQueue').innerHTML = wait.concat(done).map(function(q){ return qHTML(q, true); }).join('');
+}
+function renderToday(){
+  var days = [], cur = +$('todayDay').value, d;
+  for (d = 1; d <= DAYS; d++) if (state.days[d].coach !== 'off') days.push(d);
+  if (days.indexOf(cur) < 0) cur = bookedDays()[0] || days[0];
+  $('todayDay').innerHTML = days.map(function(x){ return '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + MONTH + '月' + x + '日（' + DOW[(FIRST_DOW + x - 1) % 7] + '）' + COACH[state.days[x].coach] + '</option>'; }).join('');
+  var day = state.days[cur], lines = [], n = 0, free = 0;
+  for (var s = 1; s <= slotsOf(cur).length; s++){
+    if (isGroup(cur, s)){ var gs = takenSeats(cur + '-' + s); lines.push(CIRCLED[s] + ' ' + GROUP_AT + '　' + GROUP_NAME + '（' + gs.length + '/' + GROUP_CAP + '人）' + gs.map(function(k){ return '\n　　' + state.b[k].name + '（' + state.b[k].grade + '）'; }).join('')); continue; }
+    var b = state.b[cur + '-' + s]; if (b) n++; else free++;
+    lines.push(CIRCLED[s] + ' ' + timeOf(cur, s) + '　' + (b ? b.name + '（' + b.grade + '）' : '空き'));
+  }
+  $('todayText').value = '【' + MONTH + '/' + cur + '（' + DOW[(FIRST_DOW + cur - 1) % 7] + '）' + COACH[day.coach] + 'コーチ 本日のご予約】\n\n'
+    + lines.join('\n') + '\n\n個人の予約 ' + n + '件／空き ' + free + '件';
+  var opt = '', keep = $('remWho').value;
+  bookedOn(cur).forEach(function(k){ b = state.b[k]; opt += '<option value="' + k + '"' + (keep === k ? ' selected' : '') + '>' + CIRCLED[slotNo(k)] + ' ' + esc(b.name) + '（' + esc(b.grade) + '）</option>'; });
+  $('remWho').innerHTML = opt || '<option value="">この日の予約はありません</option>';
+  renderRemind();
+}
+function renderRemind(){
+  var k = $('remWho').value, b = state.b[k];
+  if (!b){ $('remText').value = ''; return; }
+  var hw = (state.rec[b.name] || []).filter(function(x){ return x.hw; }).pop();
+  $('remText').value = b.name + ' さんの保護者さま\n\n今日のレッスンのお知らせです。\n\n' + label(k) + '\n' + COACH[state.days[k.split('-')[0]].coach] + 'コーチ\n'
+    + (hw ? '\n前回の宿題：' + hw.hw + '\n' : '') + '\n遅れるときやお休みのときは、早めにご連絡ください。\nBaseball Hero Academy';
+}
+function copyText(area, msg){
+  function done(){ msg.textContent = 'コピーしました。'; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(area.value).then(done, function(){ area.select(); document.execCommand('copy'); done(); });
+  else { area.select(); document.execCommand('copy'); done(); }
+}
+function renderPost(){
+  var coach = $('postCoach').value, lines = [];
+  for (var d = 1; d <= DAYS; d++){
+    if (state.days[d].coach !== coach) continue;
+    var open = [];   // start times, because slot numbers mean different times on different days
+    for (var s = 1; s <= slotsOf(d).length; s++) if (!isGroup(d, s) && !state.b[d + '-' + s]) open.push(timeOf(d, s).split('〜')[0]);
+    if (open.length) lines.push('📅 ' + MONTH + '月' + d + '日（' + DOW[(FIRST_DOW + d - 1) % 7] + '）' + open.join('／'));
+  }
+  var grp = groupKeys().filter(function(k){ return state.days[k.split('-')[0]].coach === coach && !full(k); }).map(function(k){
+    return '📅 ' + MONTH + '月' + k.split('-')[0] + '日（' + DOW[(FIRST_DOW + (+k.split('-')[0]) - 1) % 7] + '）' + GROUP_AT + '　残り' + (GROUP_CAP - takenSeats(k).length) + '人'; });
+  $('postText').value = '⚾️ ' + MONTH + '月レッスン残り可能枠のお知らせ ⚾️\n\n'
+    + 'いつもBaseball Hero Academyをご利用いただき、ありがとうございます！\n\n'
+    + '【' + COACH[coach] + 'コーチ 残り可能枠】\n\n'
+    + (lines.length ? lines.join('\n') : coaches(coach) ? '今月の枠はすべて埋まりました。' : '今月の担当日はありません。') + '\n\n'
+    + (grp.length ? '【' + GROUP_NAME + '（定員' + GROUP_CAP + '人）】\n\n' + grp.join('\n') + '\n\n' : '')
+    + '個人レッスンの時刻は開始時刻です（1枠70分）。\n'
+    + 'ご予約は先着順です。プロフィールのリンクからお申込みください。';
+}
+function renderSet(){
+  var h = '';
+  for (var d = 1; d <= DAYS; d++){
+    var day = state.days[d], locked = bookedOn(d).length > 0, more = nextSlot(d), ex = day.extra || [];
+    var exUsed = ex.length && takenSeats(d + '-' + slotsOf(d).length).length;
+    h += '<div class="setrow"><span class="num">' + MONTH + '/' + d + '（' + DOW[(FIRST_DOW + d - 1) % 7] + '）</span>'
+      + '<select data-set="coach" data-d="' + d + '" aria-label="' + d + '日のコーチ"' + (locked ? ' disabled' : '') + '>'
+      + ['omi','tani','off'].map(function(c){ return '<option value="' + c + '"' + (day.coach === c ? ' selected' : '') + '>' + COACH[c] + '</option>'; }).join('') + '</select>'
+      + '<select data-set="type" data-d="' + d + '" aria-label="' + d + '日の時刻表"' + (locked || day.coach === 'off' ? ' disabled' : '') + '>'
+      + Object.keys(TYPES).map(function(t){ var v = TYPES[t].slots; return '<option value="' + t + '"' + (day.type === t ? ' selected' : '') + '>' + TYPES[t].name + '（' + v[0].split('〜')[0] + '〜' + v[v.length - 1].split('〜')[1] + '）</option>'; }).join('') + '</select>'
+      + (more || ex.length ? '<div class="addslot">' + (more ? '<button type="button" class="btn sub small" data-add="' + d + '">＋' + (slotsOf(d).length + 1) + '枠目を追加（' + more + '）</button>' : '')
+        + (ex.length ? '<button type="button" class="btn sub small" data-cut="' + d + '"' + (exUsed ? ' disabled' : '') + '>追加した' + slotsOf(d).length + '枠目をやめる' + (exUsed ? '（予約あり）' : '') + '</button>' : '') + '</div>' : '') + '</div>';
+  }
+  $('setList').innerHTML = h;
+  $('openAt').value = state.openAt; $('openState').value = state.open ? '1' : '0'; $('dueSel').value = state.due; $('vdSel').value = state.vdays;
+}
+function renderCoach(flashKey){ renderTiles(); renderSheet(flashKey); renderRecSelectors(true); renderVideoQueue(); renderToday(); renderPost(); renderSet(); }
+
+/* ---------- replay of the booking rush ---------- */
+var rushTimer = null;
+function startRush(){
+  if (rushTimer) return;
+  var mine = {}; Object.keys(state.b).forEach(function(k){ if (state.b[k].mine) mine[k] = state.b[k]; });
+  state.b = {}; state.log = []; state.w = {}; state.ev = []; state.today = 0; $('demoToday').value = '0'; moving = null; state.open = true;   // the replay starts at the opening time
+  Object.keys(mine).forEach(function(k){ tryBook(k, mine[k]); });
+  var r = rng(Date.now() & 0xffff), keys = allKeys().concat(groupKeys()), count = {}, req = 0, okN = 0, ngN = 0, sec = 0, feed = $('feed');
+  feed.innerHTML = ''; $('rushBtn').disabled = true;
+  var target = allKeys().length - RUSH_LEAVE_OPEN;
+  function line(cls, text){
+    var p = document.createElement('div'); p.className = cls; p.textContent = text; feed.appendChild(p); feed.scrollTop = feed.scrollHeight;
+  }
+  function clock(){ sec += 8 + Math.floor(r() * 50); var m = Math.floor(sec / 60); return '12:' + String(m).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+  rushTimer = setInterval(function(){
+    if (soloCount() >= target){
+      clearInterval(rushTimer); rushTimer = null; $('rushBtn').disabled = false;
+      line('', '— 受付が落ち着きました。コーチの作業は0件です —'); save(); renderParent(); renderCoach(); return;
+    }
+    var p = PLAYERS[Math.floor(r() * PLAYERS.length)];
+    if ((count[p.name] || 0) >= MAX_PER_PLAYER) return;
+    var key = keys[Math.floor(r() * keys.length)], t = clock();
+    if (isGroupKey(key) && (!/^中/.test(p.grade) || takenSeats(key).some(function(k){ return state.b[k].name === p.name; }))) return;
+    req++;
+    if (tryBook(key, {name:p.name, grade:p.grade, contact:'', mine:false})){
+      okN++; count[p.name] = (count[p.name] || 0) + 1; line('ok', t + '　' + p.name + '　' + label(key) + '　→ 確定');
+    } else {
+      // the late parent is told at once and picks again on their own; no message reaches the coach
+      ngN++; line('ng', t + '　' + p.name + '　' + label(key) + '　→ 埋まっていたので選び直しを案内');
+      var open = keys.filter(function(k){ return !isGroupKey(k) && !state.b[k]; });
+      key = open[Math.floor(r() * open.length)];
+      if (key && tryBook(key, {name:p.name, grade:p.grade, contact:'', mine:false})){
+        okN++; count[p.name] = (count[p.name] || 0) + 1; line('ok', t + '　' + p.name + '　' + label(key) + '　→ 選び直して確定');
+      }
+    }
+    $('rushStat').textContent = '申込み ' + req + '件 ／ 確定 ' + okN + '件 ／ 自動で選び直しを案内 ' + ngN + '件 ／ コーチの返信 0件';
+    renderTiles(); renderSheet(key);
+  }, RUSH_TICK_MS);
+}
+
+/* ---------- events ---------- */
+function show(view){
+  $('vParent').classList.toggle('on', view === 'p'); $('vCoach').classList.toggle('on', view === 'c');
+  $('goParent').setAttribute('aria-pressed', view === 'p'); $('goCoach').setAttribute('aria-pressed', view === 'c');
+  if (view === 'c') renderCoach(); else renderParent();
+  window.scrollTo(0, 0);
+}
+$('goParent').onclick = function(){ show('p'); };
+$('goCoach').onclick = function(){ show('c'); };
+$('resetAll').onclick = function(){
+  if (rushTimer){ clearInterval(rushTimer); rushTimer = null; $('rushBtn').disabled = false; }
+  freshState(); save(); selDay = null; picked = []; waits = []; moving = null; $('demoToday').value = '0';
+  $('resultSec').hidden = true; $('feed').innerHTML = '<span style="color:#8FA0BF">ここに申込みの流れが出ます。</span>'; $('rushStat').textContent = '';
+  renderParent(); renderCoach();
+};
+$('cal').onclick = function(e){
+  var b = e.target.closest('button[data-d]'); if (!b) return;
+  selDay = +b.dataset.d; renderParent();
+  $('slotSec').scrollIntoView({behavior:'smooth', block:'nearest'});
+};
+$('slots').onclick = function(e){
+  var b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
+  var k = b.dataset.k, list = full(k) ? waits : picked, i = list.indexOf(k);
+  if (moving) picked = i >= 0 ? [] : [k];
+  else if (i >= 0) list.splice(i, 1); else list.push(k);
+  renderSlots(); renderBar();
+};
+$('barBtn').onclick = function(){ if (moving){ doMove(); return; } $('formSec').scrollIntoView({behavior:'smooth', block:'start'}); $('fName').focus({preventScroll:true}); };
+$('submitBtn').onclick = submit;
+$('myList').onclick = function(e){
+  var m = e.target.closest('button[data-move]');
+  if (m){ moving = m.dataset.move; picked = []; waits = []; renderParent(); $('moveNote').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  var u = e.target.closest('button[data-unwait]');
+  if (u){ var k = u.dataset.unwait; state.w[k].splice(state.w[k].indexOf(myWait(k)), 1); if (!state.w[k].length) delete state.w[k]; save(); renderParent(); renderCoach(); return; }
+  var b = e.target.closest('button[data-cancel]'); if (!b) return;
+  if (moving === b.dataset.cancel) moving = null;
+  cancel(b.dataset.cancel); save(); renderParent(); renderCoach();
+};
+$('moveNote').onclick = function(e){ if (e.target.closest('#moveStop')){ moving = null; picked = []; renderParent(); } };
+$('sheet').onclick = function(e){ var b = e.target.closest('button[data-free]'); if (!b || rushTimer) return; if (moving === b.dataset.free) moving = null; cancel(b.dataset.free); save(); renderParent(); renderCoach(b.dataset.free); };
+$('growHw').onchange = function(e){ var i = e.target.dataset.hw; if (i === undefined) return; state.rec[growWho()][+i].done = e.target.checked; save(); renderGrow(); renderHist(); };
+$('demoToday').onchange = function(){ state.today = +this.value; picked = []; waits = []; moving = null; save(); renderParent(); };
+$('dueSel').onchange = function(){ state.due = +this.value; save(); renderParent(); };
+$('vdSel').onchange = function(){ state.vdays = +this.value; save(); renderParent(); };
+$('remWho').onchange = renderRemind;
+$('remCopy').onclick = function(){ copyText($('remText'), $('remMsg')); };
+document.querySelector('.tabs').onclick = function(e){
+  var b = e.target.closest('button[data-tab]'); if (!b) return;
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(x){ x.setAttribute('aria-selected', x === b); });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(x){ x.classList.toggle('on', x.id === b.dataset.tab); });
+  renderCoach();
+};
+$('rushBtn').onclick = startRush;
+$('recDay').onchange = renderRecWho;
+$('recWho').onchange = function(){ $('msMsg').textContent = ''; renderHist(); };
+$('recSave').onclick = saveRec;
+$('msRound').onchange = function(){ $('msMsg').textContent = ''; renderMs(+this.value); };
+$('msSave').onclick = saveMs;
+$('postCoach').onchange = renderPost;
+$('postCopy').onclick = function(){ copyText($('postText'), $('postMsg')); };
+$('todayCopy').onclick = function(){ copyText($('todayText'), $('todayMsg')); };
+$('todayDay').onchange = renderToday;
+$('pnav').onclick = function(e){
+  var b = e.target.closest('button[data-ptab]'); if (!b) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#pnav button'), function(x){ x.setAttribute('aria-selected', x === b); });
+  Array.prototype.forEach.call(document.querySelectorAll('.ptab'), function(x){ x.classList.toggle('on', x.id === b.dataset.ptab); });
+  $('pbar').hidden = b.dataset.ptab !== 'pBook';
+  if (state.me && !$('vName').value) $('vName').value = state.me.name;
+  renderParent(); window.scrollTo(0, 0);
+};
+$('vSend').onclick = sendVideo;
+$('vQueue').onclick = function(e){
+  var b = e.target.closest('button[data-reply]'); if (!b) return;
+  var id = +b.dataset.reply, text = $('rep' + id).value.trim(); if (!text) return;
+  state.vq.forEach(function(q){ if (q.id === id) q.reply = text; });
+  save(); renderVideoQueue(); renderVideoMine();
+};
+$('openAt').onchange = function(){ state.openAt = this.value.trim() || OPEN_AT_DEFAULT; save(); renderParent(); };
+$('openState').onchange = function(){ state.open = this.value === '1'; save(); renderParent(); };
+$('setList').onchange = function(e){
+  var s = e.target.closest('select[data-set]'); if (!s) return;
+  var d = +s.dataset.d, day = state.days[d];
+  day[s.dataset.set] = s.value; day.extra = []; picked = [];
+  if (selDay === d && day.coach === 'off') selDay = null;
+  save(); renderCoach(); renderParent();
+};
+
+$('setList').onclick = function(e){
+  var a = e.target.closest('button[data-add]'), c = e.target.closest('button[data-cut]'); if (!a && !c) return;
+  var d = +(a ? a.dataset.add : c.dataset.cut), day = state.days[d];
+  if (a) day.extra = (day.extra || []).concat(nextSlot(d));
+  else if (!takenSeats(d + '-' + slotsOf(d).length).length) day.extra = day.extra.slice(0, -1);
+  picked = []; waits = []; save(); renderCoach(); renderParent();
+};
+
+/* ---------- boot ---------- */
+load();
+$('fGrade').innerHTML = GRADES.map(function(g){ return '<option' + (g === '小5' ? ' selected' : '') + '>' + g + '</option>'; }).join('');
+$('recMenu').innerHTML = MENUS.map(function(m){ return '<label><input type="checkbox" value="' + m + '">' + m + '</label>'; }).join('');
+if (state.me){ $('fName').value = state.me.name; $('fGrade').value = state.me.grade; $('fContact').value = state.me.contact; }
+$('demoToday').value = String(state.today);
+renderParent(); renderCoach();
+})();
+</script>
+</body>
+</html>

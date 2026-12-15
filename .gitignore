@@ -1,0 +1,8 @@
+.env*
+*.pem
+*.key
+data/
+*.pdf
+*.md
+*.xlsx
+*.csv

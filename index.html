@@ -137,10 +137,23 @@ tr.offrow td{background:#F1F3F7;color:var(--mute)}
 .ms .up{color:#0B7A4B;font-weight:700}.ms .down{color:#A33A12;font-weight:700}
 .ms-goal{background:#DCE8F6;color:#0E1B33;border-radius:8px;min-height:56px;padding:8px 10px;white-space:pre-wrap}
 .ms-in{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ms-in .field{min-width:0}.ms-in input,.ms-in select{width:100%}
+/* lesson tickets */
+#tkText{width:100%;margin-top:10px;border:1px solid #AEB6C4;border-radius:6px;padding:10px;line-height:1.7;background:#fff}
+.tk{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:8px}
+.tk-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 12px;margin:2px 0 12px}
+.tk-top b{font-size:30px;line-height:1.3}
+.tk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tk-one{border-radius:8px;padding:12px 2px;text-align:center;font-size:13px;font-weight:700;background:#E3EEFB;color:#1B4F91}
+.tk-one svg{display:block;margin:0 auto 6px}
+.tk-one.used{background:#EEF0F4;color:var(--mute)}.tk-one.rsv{background:var(--mine);color:var(--orange-d)}
+.tk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tk-row .acts{display:flex;flex-wrap:wrap;gap:6px}.tk-row.low b.num{color:var(--ng)}
+@media (max-width:480px){.tk-row{grid-template-columns:1fr}}
 /* parent sub-pages, video questions, opening notice */
 .pnav{display:flex;gap:6px;padding:10px 16px 0;max-width:480px;margin:0 auto}
 .pnav button{flex:1;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 4px;font-size:15px}
 .pnav button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+@media (max-width:420px){.pnav{flex-wrap:wrap}.pnav button{flex:1 1 40%}}
 .ptab{display:none}.ptab.on{display:block}
 .notice{background:#FFF3E3;border:1px solid #F5C58C;border-radius:8px;padding:10px 12px;margin-bottom:10px}
 .vcmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
@@ -203,6 +216,7 @@ body:has(#nl-badge-frame){padding-bottom:63px}
   <div class="pnav" role="tablist" id="pnav">
     <button type="button" role="tab" data-ptab="pBook" aria-selected="true">予約する</button>
     <button type="button" role="tab" data-ptab="pGrow" aria-selected="false">成長の記録</button>
+    <button type="button" role="tab" data-ptab="pTicket" aria-selected="false">回数券</button>
     <button type="button" role="tab" data-ptab="pVideo" aria-selected="false">動画で相談</button>
   </div>
 
@@ -228,6 +242,18 @@ body:has(#nl-badge-frame){padding-bottom:63px}
     <section class="sec">
       <h2>コーチからのフィードバック</h2>
       <ul class="hist" id="growHist"></ul>
+    </section>
+  </div>
+
+  <div class="p-wrap ptab" id="pTicket">
+    <section class="sec">
+      <h2 id="tkTitle">回数券</h2>
+      <p class="note" id="tkNote"></p>
+      <div id="tkCard"></div>
+    </section>
+    <section class="sec">
+      <h2>使う予定・使った記録</h2>
+      <ul class="hist" id="tkHist"></ul>
     </section>
   </div>
 
@@ -318,6 +344,7 @@ body:has(#nl-badge-frame){padding-bottom:63px}
       <button type="button" role="tab" data-tab="tSheet" aria-selected="true">予約表</button>
       <button type="button" role="tab" data-tab="tRec" aria-selected="false">レッスン記録</button>
       <button type="button" role="tab" data-tab="tVideo" aria-selected="false" id="tabVideo">動画の相談</button>
+      <button type="button" role="tab" data-tab="tTicket" aria-selected="false" id="tabTicket">回数券</button>
       <button type="button" role="tab" data-tab="tToday" aria-selected="false">今日の連絡</button>
       <button type="button" role="tab" data-tab="tPost" aria-selected="false">残り枠のお知らせ</button>
       <button type="button" role="tab" data-tab="tSet" aria-selected="false">枠の設定</button>
@@ -382,6 +409,20 @@ body:has(#nl-badge-frame){padding-bottom:63px}
       </div>
       <p class="note">返信していない相談が上に並びます。返信すると、保護者の「動画で相談」にすぐ出ます。</p>
       <div id="vQueue"></div>
+    </section>
+
+    <section class="tab" id="tTicket">
+      <p class="note">個人レッスンの予約から自動で数えます。レッスン日が過ぎると1回使ったことになり、取り消すと戻ります。手で数える作業はありません。</p>
+      <div class="panel" style="margin:12px 0">
+        <h3 style="font-size:17px">残りが少ない方へのお知らせ</h3>
+        <p class="note">残り1回になった方に送る文章です。本番ではLINEで自動で届ける形にできます。</p>
+        <div class="field"><label for="tkWho">送る相手（残り1回以下）</label><select id="tkWho"></select></div>
+        <textarea id="tkText" rows="8" aria-label="回数券のお知らせ文"></textarea>
+        <p style="margin-top:8px"><button class="btn sub small" type="button" id="tkCopy">文章をコピー</button> <span class="note" id="tkMsg" role="status"></span></p>
+      </div>
+      <h3 style="font-size:17px">選手ごとの残り</h3>
+      <p class="note">お支払いを確かめたら「＋4回」を押してください。数が合わないときは「1回戻す」「1回使う」で直せます。</p>
+      <div id="tkList"></div>
     </section>
 
     <section class="tab" id="tToday">
@@ -555,6 +596,7 @@ function upgrade(){
     var sample = booked.filter(function(b){ return b.name !== PLAYERS[0].name && !b.mine; })[0];
     if (sample) state.ms[sample.name] = ex;
   }
+  state.tk = state.tk || {};
   if (!state.grp){
     state.grp = true;
     var jr = PLAYERS.filter(function(p, i){ return /^中/.test(p.grade) && PLAYERS.map(function(x){ return x.name; }).indexOf(p.name) === i; });
@@ -706,7 +748,7 @@ function sendVideo(){
   state.vq.push({id: ++state.vseq, name: name, grade: state.me ? state.me.grade : $('fGrade').value, at: 'たったいま', file: f ? f.name : '（動画なし）', text: text, mine: true, reply: ''});
   $('vText').value = ''; $('vFile').value = ''; save(); renderVideoMine(); renderCoach();
 }
-function renderParent(){ renderCal(); renderSlots(); renderBar(); renderMine(); renderGrow(); renderVideoMine(); }
+function renderParent(){ renderCal(); renderSlots(); renderBar(); renderMine(); renderGrow(); renderTicket(); renderVideoMine(); }
 
 var ICON_OK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F7B4B" stroke-width="2.4" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 var ICON_NG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -734,6 +776,8 @@ function submit(){
     html += '<div class="res" style="background:var(--mine)"><p><b>空き待ちに入りました（' + state.w[k].length + '番目）</b><span class="num">' + esc(label(k)) + '</span><br><small class="note">空いたら、順番に自動で確定します。</small></p></div>';
   });
   state.me = {name:name, grade:grade, contact:contact};
+  var tk = tkOf(name);
+  html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">回数券は残り' + Math.max(0, tk.left) + '回です（予約中 ' + tk.rsv.length + '回）</b>' + (tkLine(tk) ? '<small class="note">' + tkLine(tk) + '</small>' : '') + '</p></div>';
   picked = []; waits = []; save();
   $('resultBox').innerHTML = html; $('resultSec').hidden = false;
   renderParent(); renderCoach();
@@ -792,6 +836,56 @@ function renderRecWho(){
   var d = +$('recDay').value, h = '';
   (d ? bookedOn(d) : []).forEach(function(k){ var b = state.b[k]; h += '<option value="' + esc(b.name) + '">' + CIRCLED[slotNo(k)] + ' ' + esc(b.name) + '（' + esc(b.grade) + '）</option>'; });
   $('recWho').innerHTML = h; renderHist();
+}
+/* ---------- lesson tickets ----------
+   Nothing is counted by hand: usage comes from individual bookings. A booking holds a ticket and the lesson day turns it into a used one.
+   Only purchases, use before this month, and corrections are stored. */
+var TICKET_SIZE = 4, TICKET_LOW = 1;
+var ICON_TK = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18v3.2a2 2 0 000 3.6V17H3v-3.2a2 2 0 000-3.6z"/><path d="M13 8v2M13 11.5v1.5M13 14.5v1.5"/></svg>';
+var ICON_USED = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>';
+function tkStore(who){
+  if (state.tk[who]) return state.tk[who];
+  var i = PLAYERS.map(function(x){ return x.name; }).indexOf(who);
+  return {bought: TICKET_SIZE, used: i > 0 ? (i % 8 === 0 ? 3 : i % 3) : 1};   // sample start; production begins from the academy's own list
+}
+function tkOf(who){
+  var s = tkStore(who), keys = Object.keys(state.b).filter(function(k){ return state.b[k].name === who && !isGroupKey(k); }).sort(byKey);
+  var done = keys.filter(function(k){ return passed(+k.split('-')[0]); }), rsv = keys.filter(function(k){ return done.indexOf(k) < 0; });
+  var used = s.used + done.length, left = s.bought - used;
+  return {bought: s.bought, used: used, left: left, rsv: rsv, done: done, free: left - rsv.length};
+}
+function tkLine(k){ return k.free < 0 ? '予約に対して回数券が' + (-k.free) + '回分足りません。次のレッスンのときにご購入ください。' : k.left <= TICKET_LOW ? '残りが少なくなっています。次のレッスンのときにご購入ください。' : ''; }
+function renderTicket(){
+  var who = state.me ? state.me.name : PLAYERS[0].name, k = tkOf(who), h = '', warn = tkLine(k);
+  $('tkTitle').textContent = who + ' さんの回数券';
+  $('tkNote').textContent = state.me ? 'ご自分のお子さまの回数券だけが見えます。' : '見本として架空の選手の回数券を出しています。本番では、ご自分のお子さまの分だけが見えます。';
+  var start = Math.max(0, Math.min(Math.floor(k.used / TICKET_SIZE) * TICKET_SIZE, k.bought - TICKET_SIZE));   // hide books that are fully used, but always show the last one
+  for (var i = start; i < k.bought; i++){
+    var c = i < k.used ? 'used' : i < k.used + k.rsv.length ? 'rsv' : '';
+    h += '<div class="tk-one ' + c + '">' + (c === 'used' ? ICON_USED : ICON_TK) + (c === 'used' ? '使用済' : c ? '予約中' : '利用可能') + '</div>';
+  }
+  $('tkCard').innerHTML = '<div class="tk"><p class="note">個人レッスン回数券</p><div class="tk-top"><b class="num">残り' + Math.max(0, k.left) + '回</b><span class="note">有効期限なし</span></div>'
+    + '<div class="tk-grid">' + h + '</div>' + (k.rsv.length ? '<p class="note num" style="margin-top:10px">このうち予約中 ' + k.rsv.length + '回。新しく予約できるのは ' + Math.max(0, k.free) + '回分です。</p>' : '')
+    + (warn ? '<div class="notice" style="margin-top:10px">' + warn + '</div>' : '') + '</div>';
+  $('tkHist').innerHTML = k.rsv.concat(k.done.slice().reverse()).map(function(x){ return '<li><span class="num">' + esc(label(x)) + '</span><br><small class="note">' + (k.done.indexOf(x) < 0 ? '予約中（取り消すと戻ります）' : '1回使いました') + '</small></li>'; }).join('') || '<li class="note">' + MONTH + '月の個人レッスンの予約はまだありません。</li>';
+}
+function renderTickets(){
+  var names = []; Object.keys(state.b).sort(byKey).forEach(function(k){ if (!isGroupKey(k) && names.indexOf(state.b[k].name) < 0) names.push(state.b[k].name); });
+  if (state.me && names.indexOf(state.me.name) < 0) names.push(state.me.name);
+  var rows = names.map(function(n){ return {n: n, k: tkOf(n)}; }).sort(function(a, b){ return a.k.free - b.k.free || a.k.left - b.k.left; });
+  var low = rows.filter(function(x){ return x.k.left <= TICKET_LOW; }), keep = $('tkWho').value;
+  $('tabTicket').textContent = '回数券' + (low.length ? '（残りわずか' + low.length + '）' : '');
+  $('tkList').innerHTML = rows.map(function(x){
+    return '<div class="tk-row' + (x.k.left <= TICKET_LOW || x.k.free < 0 ? ' low' : '') + '"><span>' + esc(x.n) + ' <small class="note">' + esc(gradeOf(x.n)) + '</small><br><b class="num">残り' + Math.max(0, x.k.left) + '回</b> <small class="note num">予約中 ' + x.k.rsv.length + '回' + (x.k.free < 0 ? '・' + (-x.k.free) + '回分不足' : '') + '</small></span>'
+      + '<span class="acts"><button type="button" class="btn small" data-tk="buy" data-n="' + esc(x.n) + '">＋' + TICKET_SIZE + '回</button><button type="button" class="btn sub small" data-tk="back" data-n="' + esc(x.n) + '">1回戻す</button><button type="button" class="btn sub small" data-tk="use" data-n="' + esc(x.n) + '">1回使う</button></span></div>';
+  }).join('');
+  $('tkWho').innerHTML = low.map(function(x){ return '<option' + (x.n === keep ? ' selected' : '') + ' value="' + esc(x.n) + '">' + esc(x.n) + '（残り' + Math.max(0, x.k.left) + '回）</option>'; }).join('') || '<option value="">いまはいません</option>';
+  renderTkText();
+}
+function renderTkText(){
+  var n = $('tkWho').value; if (!n){ $('tkText').value = ''; return; }
+  var k = tkOf(n);
+  $('tkText').value = n + ' さんの保護者さま\n\n個人レッスンの回数券が、残り' + Math.max(0, k.left) + (k.left > 0 ? '回になりました。\n' : '回です。\n') + (k.rsv.length ? '次のご予約：' + label(k.rsv[0]) + '\n' : '') + '\n次のレッスンのときに、新しい回数券をお求めください。\nBaseball Hero Academy';
 }
 /* ---------- measurement sheet ---------- */
 var METRICS = [
@@ -947,7 +1041,7 @@ function renderSet(){
   $('setList').innerHTML = h;
   $('openAt').value = state.openAt; $('openState').value = state.open ? '1' : '0'; $('dueSel').value = state.due; $('vdSel').value = state.vdays;
 }
-function renderCoach(flashKey){ renderTiles(); renderSheet(flashKey); renderRecSelectors(true); renderVideoQueue(); renderToday(); renderPost(); renderSet(); }
+function renderCoach(flashKey){ renderTiles(); renderSheet(flashKey); renderRecSelectors(true); renderVideoQueue(); renderTickets(); renderToday(); renderPost(); renderSet(); }
 
 /* ---------- replay of the booking rush ---------- */
 var rushTimer = null;
@@ -1030,10 +1124,21 @@ $('myList').onclick = function(e){
 $('moveNote').onclick = function(e){ if (e.target.closest('#moveStop')){ moving = null; picked = []; renderParent(); } };
 $('sheet').onclick = function(e){ var b = e.target.closest('button[data-free]'); if (!b || rushTimer) return; if (moving === b.dataset.free) moving = null; cancel(b.dataset.free); save(); renderParent(); renderCoach(b.dataset.free); };
 $('growHw').onchange = function(e){ var i = e.target.dataset.hw; if (i === undefined) return; state.rec[growWho()][+i].done = e.target.checked; save(); renderGrow(); renderHist(); };
-$('demoToday').onchange = function(){ state.today = +this.value; picked = []; waits = []; moving = null; save(); renderParent(); };
+$('demoToday').onchange = function(){ state.today = +this.value; picked = []; waits = []; moving = null; save(); renderParent(); renderCoach(); };
 $('dueSel').onchange = function(){ state.due = +this.value; save(); renderParent(); };
 $('vdSel').onchange = function(){ state.vdays = +this.value; save(); renderParent(); };
 $('remWho').onchange = renderRemind;
+$('tkWho').onchange = renderTkText;
+$('tkCopy').onclick = function(){ copyText($('tkText'), $('tkMsg')); };
+$('tkList').onclick = function(e){
+  var b = e.target.closest('button[data-tk]'); if (!b) return;
+  var n = b.dataset.n, s = tkStore(n), k = tkOf(n);
+  s = {bought: s.bought, used: s.used};
+  if (b.dataset.tk === 'buy') s.bought += TICKET_SIZE;
+  else if (b.dataset.tk === 'back'){ if (k.used <= 0) return; s.used--; }   // may go below zero to offset a lesson that should not count
+  else { if (k.left <= 0) return; s.used++; }
+  state.tk[n] = s; save(); renderTickets(); renderTicket();
+};
 $('remCopy').onclick = function(){ copyText($('remText'), $('remMsg')); };
 document.querySelector('.tabs').onclick = function(e){
   var b = e.target.closest('button[data-tab]'); if (!b) return;

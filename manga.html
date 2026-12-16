@@ -147,7 +147,7 @@ tr.offrow td{background:#F1F3F7;color:var(--mute)}
 .day.picked{box-shadow:inset 0 0 0 2px var(--orange)}.day .pk{font-size:11px;font-weight:700;color:#111;background:var(--orange);border-radius:4px;padding:0 4px}
 .picks{list-style:none;margin:0;padding:0}.picks li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .tk-buy{display:flex;flex-wrap:wrap;gap:6px}
-.price{min-width:0;margin-top:8px;background:#fff}.price th,.price td{font-size:15px;padding:8px}.price td{text-align:right;font-weight:700}.price tbody th{background:#fff}
+.price{min-width:0;margin-top:8px;background:#fff}.price th,.price td{font-size:15px;padding:8px}.price td{text-align:right;font-weight:700}.price tbody th{background:#fff}.price .was{font-weight:400;font-style:normal;color:var(--mute);font-size:12px}
 .tk-row select{border:1px solid #AEB6C4;border-radius:6px;padding:4px 6px;font-size:14px;background:#fff}
 /* lesson tickets */
 #tkText,#shareText{width:100%;margin-top:10px;border:1px solid #AEB6C4;border-radius:6px;padding:10px;line-height:1.7;background:#fff}
@@ -979,13 +979,13 @@ function renderRecWho(){
 /* ---------- lesson tickets ----------
    Nothing is counted by hand: usage comes from individual bookings. A booking holds a ticket and the lesson day turns it into a used one.
    Only purchases, use before this month, and corrections are stored. */
-/* Prices from the academy's own price lists (yen). Lessons go from 80 to 70 minutes in 2027, so current members get a January-only price. What members pay from February is not confirmed yet. */
+/* Prices from the academy's own price lists (yen). Lessons go from 80 to 70 minutes in 2027, so current members get a January-only price (special), then go back to their own price (member). New customers pay now. */
 var OLD_PRICE_MONTH = 1, TRIAL_PRICE = 3000;
-var PRICE = {now:{solo:[7000, 13000, 19000, 24000], group:[11000, 20000, 29000, 36000]}, old:{solo:[5500, 10000, 14500, 18000], group:[9000, 16000, 23000, 28000]}};
+var PRICE = {now:{solo:[7000, 13000, 19000, 24000], group:[11000, 20000, 29000, 36000]}, special:{solo:[5500, 10000, 14500, 18000], group:[9000, 16000, 23000, 28000]}, member:{solo:[6000, 11000, 16500, 20000], group:[10000, 18000, 25500, 32000]}};
 var TICKET_MAX = 8;   // up to two books of 4 per person, counted separately for individual and group lessons
 function yen(n){ return String(n).replace(/(\d)(?=(\d{3})+$)/g, '$1,') + '円'; }
 function isMember(who){ return state.member && state.member[who] !== undefined ? state.member[who] : PLAYERS.some(function(x){ return x.name === who; }); }
-function priceOf(who, g, c){ return PRICE[isMember(who) && MONTH === OLD_PRICE_MONTH ? 'old' : 'now'][g ? 'group' : 'solo'][c - 1]; }
+function priceOf(who, g, c){ return PRICE[!isMember(who) ? 'now' : MONTH === OLD_PRICE_MONTH ? 'special' : 'member'][g ? 'group' : 'solo'][c - 1]; }
 var TICKET_SIZE = 4, TICKET_KINDS = [1, 2, 3, 4], TICKET_LOW = 1;   // sold in books of 1 to 4 lessons
 var ICON_TK = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18v3.2a2 2 0 000 3.6V17H3v-3.2a2 2 0 000-3.6z"/><path d="M13 8v2M13 11.5v1.5M13 14.5v1.5"/></svg>';
 var ICON_USED = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>';
@@ -1014,13 +1014,14 @@ function tkCardHTML(who, g){
     + (warn ? '<div class="notice" style="margin-top:10px">' + warn + '</div>' : '') + '</div>';
 }
 function renderTicket(){
+  function priceCell(g, c){ return (old ? '<small class="was">2月から ' + yen(PRICE.member[g ? 'group' : 'solo'][c - 1]) + '</small><br>' : '') + yen(priceOf(who, g, c)); }
   var who = state.me ? state.me.name : PLAYERS[0].name, old = isMember(who) && MONTH === OLD_PRICE_MONTH;
   $('tkTitle').textContent = who + ' さんの回数券';
   $('tkNote').textContent = state.me ? 'ご自分のお子さまの回数券だけが見えます。' : '見本として架空の選手の回数券を出しています。本番では、ご自分のお子さまの分だけが見えます。';
   $('tkCard').innerHTML = tkCardHTML(who, false) + (hasGroup(who) ? tkCardHTML(who, true) : '');
   // Each family sees only the price that applies to them.
-  $('tkPrice').innerHTML = (old ? '<div class="notice"><b>在籍の方は、' + OLD_PRICE_MONTH + '月中のご購入に限り、特別料金です。</b><br>' + (OLD_PRICE_MONTH + 1) + '月からの料金は、確認中です。</div>' : '')
-    + '<table class="price"><thead><tr><th></th><th>個人（70分）</th><th>団体</th></tr></thead><tbody>' + TICKET_KINDS.map(function(c){ return '<tr><th>' + c + '回券</th><td class="num">' + yen(priceOf(who, false, c)) + '</td><td class="num">' + yen(priceOf(who, true, c)) + '</td></tr>'; }).join('') + '</tbody></table>'
+  $('tkPrice').innerHTML = (old ? '<div class="notice"><b>在籍の方は、' + OLD_PRICE_MONTH + '月中のご購入に限り、特別料金です。</b><br>' + (OLD_PRICE_MONTH + 1) + '月からは、12月までの料金に戻ります。</div>' : '')
+    + '<table class="price"><thead><tr><th></th><th>個人（70分）</th><th>団体</th></tr></thead><tbody>' + TICKET_KINDS.map(function(c){ return '<tr><th>' + c + '回券</th><td class="num">' + priceCell(false, c) + '</td><td class="num">' + priceCell(true, c) + '</td></tr>'; }).join('') + '</tbody></table>'
     + '<p class="note" style="margin-top:8px">持てる回数券は、個人・団体それぞれ' + TICKET_MAX + '回分（4回券2つ分）までです。お支払いは教室でお願いします。</p>';
   var all = Object.keys(state.b).filter(function(x){ return state.b[x].name === who && !state.b[x].trial; }).sort(byKey), rsv = all.filter(function(x){ return !passed(+x.split('-')[0]) && !state.b[x].absent; });
   $('tkHist').innerHTML = rsv.concat(all.filter(function(x){ return rsv.indexOf(x) < 0; }).reverse()).map(function(x){ return '<li><span class="num">' + esc(label(x)) + '</span><br><small class="note">' + (isGroupKey(x) ? '団体の回数券：' : '個人の回数券：') + (state.b[x].absent ? 'お休み（減っていません）' : rsv.indexOf(x) >= 0 ? '予約中（取り消すと戻ります）' : '1回使いました') + '</small></li>'; }).join('') || '<li class="note">' + MONTH + '月の予約はまだありません。</li>';
@@ -1034,7 +1035,7 @@ function renderTickets(){
   var low = rows.filter(function(x){ return x.k.left <= TICKET_LOW; }), keep = $('tkWho').value;
   $('tabTicket').textContent = '回数券' + (low.length ? '（残りわずか' + low.length + '）' : '');
   $('tkList').innerHTML = rows.map(function(x){
-    return '<div class="tk-row' + (x.k.left <= TICKET_LOW || x.k.free < 0 ? ' low' : '') + '"><span>' + esc(x.n) + ' <small class="note">' + esc(gradeOf(x.n)) + '</small><br><b class="num">残り' + Math.max(0, x.k.left) + '回</b> <small class="note num">予約中 ' + x.k.rsv.length + '回' + (x.k.free < 0 ? '・' + (-x.k.free) + '回分不足' : '') + '</small><br><select data-mem="' + esc(x.n) + '" aria-label="' + esc(x.n) + 'の料金"><option value="1">在籍（1月限定の料金）</option><option value="0"' + (isMember(x.n) ? '' : ' selected') + '>新規（新しい料金）</option></select></span>'
+    return '<div class="tk-row' + (x.k.left <= TICKET_LOW || x.k.free < 0 ? ' low' : '') + '"><span>' + esc(x.n) + ' <small class="note">' + esc(gradeOf(x.n)) + '</small><br><b class="num">残り' + Math.max(0, x.k.left) + '回</b> <small class="note num">予約中 ' + x.k.rsv.length + '回' + (x.k.free < 0 ? '・' + (-x.k.free) + '回分不足' : '') + '</small><br><select data-mem="' + esc(x.n) + '" aria-label="' + esc(x.n) + 'の料金"><option value="1">在籍（1月は特別料金）</option><option value="0"' + (isMember(x.n) ? '' : ' selected') + '>新規（新しい料金）</option></select></span>'
       + '<span class="acts">' + TICKET_KINDS.map(function(c){ return '<button type="button" class="btn small" data-tk="buy" data-c="' + c + '" data-n="' + esc(x.n) + '"' + (x.k.left + c > TICKET_MAX ? ' disabled' : '') + '>＋' + c + '回<br><small class="num">' + yen(priceOf(x.n, g, c)) + '</small></button>'; }).join('') + '<button type="button" class="btn sub small" data-tk="back" data-n="' + esc(x.n) + '">1回戻す</button><button type="button" class="btn sub small" data-tk="use" data-n="' + esc(x.n) + '">1回使う</button></span></div>';
   }).join('');
   $('tkWho').innerHTML = low.map(function(x){ return '<option' + (x.n === keep ? ' selected' : '') + ' value="' + esc(x.n) + '">' + esc(x.n) + '（残り' + Math.max(0, x.k.left) + '回）</option>'; }).join('') || '<option value="">いまはいません</option>';

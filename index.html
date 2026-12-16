@@ -359,6 +359,7 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
         <div class="field"><label for="fGrade">学年</label><select id="fGrade"></select></div>
         <div class="field"><label for="fCount">参加人数</label><select id="fCount"></select></div>
         <div id="fMore"></div>
+        <p class="note" id="partyNote" hidden>ご一緒に受けるレッスンは、団体の回数券を1回分使います。</p>
         <div class="field"><label for="fContact">Instagramのお名前（ご連絡用）</label><input id="fContact" autocomplete="off" placeholder="例）@yakyu_mama"></div>
         <label class="check"><input type="checkbox" id="fTrial"><span><b>初回体験レッスン（60分・3,000円税込）</b><br><small class="note">はじめての方はチェックを入れてください。枠は通常のレッスンと同じです。</small></span></label>
         <div class="field" id="refBox" hidden><label for="fRef">ご紹介者のお名前（任意）</label><input id="fRef" autocomplete="off" placeholder="例）野球 太郎"></div>
@@ -482,7 +483,7 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
     </section>
 
     <section class="tab" id="tTicket">
-      <p class="note">個人と団体を分けて、予約から自動で数えます。レッスン日が過ぎると1回使ったことになり、取り消すと戻ります。お休みした日は減りません（「今日の連絡」で印を付けます）。初回体験は数えません。</p>
+      <p class="note">個人と団体を分けて、予約から自動で数えます。レッスン日が過ぎると1回使ったことになり、取り消すと戻ります。お休みした日は減りません（「今日の連絡」で印を付けます）。初回体験と、中学生硬式グループ（1回3,000円）は数えません。</p>
       <div class="panel" style="margin:12px 0">
         <h3 style="font-size:17px">残りが少ない方へのお知らせ</h3>
         <p class="note">残り1回になった方に送る文章です。本番ではLINEで自動で届ける形にできます。</p>
@@ -492,7 +493,7 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
       </div>
       <h3 style="font-size:17px">選手ごとの残り</h3>
       <p class="note">お支払いを確かめたら、買った回数の「＋1回」〜「＋4回」を押してください。数が合わないときは「1回戻す」「1回使う」で直せます。1人が持てるのは、個人・団体それぞれ8回分（4回券2つ分）までです。</p>
-      <div class="kids" id="tkKind"><button type="button" data-g="0" aria-pressed="true">個人レッスン</button><button type="button" data-g="1" aria-pressed="false">団体レッスン</button></div>
+      <div class="kids" id="tkKind"><button type="button" data-g="0" aria-pressed="true">個人レッスン</button><button type="button" data-g="1" aria-pressed="false">団体レッスン（兄弟）</button></div>
       <div id="tkList"></div>
     </section>
 
@@ -553,7 +554,7 @@ var YEAR = 2027, MONTH = 1, DAYS = 31, FIRST_DOW = 5; // 2027-01-01 is a Friday
 var DOW = ['日','月','火','水','木','金','土'];
 /* Timetables from the academy's January 2027 schedule (baseball_school_schedule_2027_01-v2.pdf).
    From 16:10 on, every day shares the same start times. */
-var GROUP_AT = '14:00〜16:00', GROUP_NAME = '中学生硬式グループ', GROUP_CAP = 5;   // one slot shared by up to five players
+var GROUP_AT = '14:00〜16:00', GROUP_NAME = '中学生硬式グループ', GROUP_CAP = 5, GROUP_FEE = 3000;   // one slot shared by up to five players, paid per lesson without tickets
 var TYPES = {
   wk:  {name:'平日・4枠', slots:['16:10〜17:20','17:25〜18:35','18:40〜19:50','19:55〜21:05']},
   sp:  {name:'特別・5枠', slots:['13:40〜14:50','14:55〜16:05','16:10〜17:20','17:25〜18:35','18:40〜19:50']},
@@ -778,7 +779,7 @@ function renderSlots(){
     else if (!state.open){ st = '受付前'; dis = ' disabled'; }
     else if (picked.indexOf(key) >= 0){ cls += ' picked'; st = '選択中'; }
     h += '<button type="button" class="' + cls + '" data-k="' + key + '"' + dis + '><span class="no num">' + s + '</span>'
-      + '<span class="t num">' + timeOf(selDay, s) + (grp ? '<br><small>' + GROUP_NAME + '（中学生対象・定員' + GROUP_CAP + '人）</small>' : '') + '</span><span class="st">' + st + '</span></button>';
+      + '<span class="t num">' + timeOf(selDay, s) + (grp ? '<br><small>' + GROUP_NAME + '（中学生対象・定員' + GROUP_CAP + '人・1回' + yen(GROUP_FEE) + '）</small>' : '') + '</span><span class="st">' + st + '</span></button>';
   }
   $('slots').innerHTML = h;
 }
@@ -868,6 +869,7 @@ var ICON_OK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" strok
 var ICON_NG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function renderMore(){   // add or remove rows only, so names already typed stay
   var box = $('fMore'), n = +$('fCount').value - 1;
+  $('partyNote').hidden = !n || trialOn();
   while (box.children.length > n) box.removeChild(box.lastChild);
   while (box.children.length < n){
     var i = box.children.length + 2, d = document.createElement('div'); d.className = 'person';
@@ -883,10 +885,10 @@ function submit(){
   var all = [name].concat(more.map(function(x){ return x.name; }));
   if (all.indexOf('') >= 0){ $('formErr').textContent = '参加する方全員のお名前を入れてください。'; return; }
   if (all.some(function(x, i){ return all.indexOf(x) !== i; })){ $('formErr').textContent = '同じお名前が2つ入っています。'; return; }
-  var trial = trialOn(), ref = trial ? $('fRef').value.trim() : '';
+  var party = more.length > 0, trial = trialOn(), ref = trial ? $('fRef').value.trim() : '';
   if (!trial){
-    var over = [false, true].filter(function(g){ return tkOf(name, g).rsv.length + picked.concat(waits).filter(function(k){ return isGroupKey(k) === g; }).length > TICKET_MAX; });
-    if (over.length){ $('formErr').textContent = (over[0] ? '団体' : '個人') + 'レッスンの予約は、1人' + TICKET_MAX + '回までです（4回券2つ分）。選んだ枠を減らしてください。'; return; }
+    var add = picked.concat(waits).filter(function(k){ return !isGroupKey(k); }).length;
+    if (add && tkOf(name, party).rsv.length + add > TICKET_MAX){ $('formErr').textContent = (party ? '団体' : '個人') + 'レッスンの予約は、1人' + TICKET_MAX + '回までです（4回券2つ分）。選んだ枠を減らしてください。'; return; }
   }
   function entry(){ return {name:name, grade:grade, contact:contact, mine:true, more:more, trial:trial, ref:ref}; }
   $('formErr').textContent = '';
@@ -912,7 +914,9 @@ function submit(){
   var sibs = (state.me && state.me.name === name && state.me.sibs || []).slice();   // siblings stay on the account; friends do not
   more.forEach(function(x){ if (x.rel === 'sib' && !sibs.some(function(y){ return y.name === x.name; })) sibs.push({name:x.name, grade:x.grade}); });
   state.me = {name:name, grade:grade, contact:contact, sibs:sibs}; state.kid = 0;
-  if (!trial) [false, true].filter(function(g){ return want.concat(waits).some(function(k){ return isGroupKey(k) === g; }); }).forEach(function(g){ var tk = tkOf(name, g); html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">' + (g ? '団体' : '個人') + 'の回数券は残り' + Math.max(0, tk.left) + '回です（予約中 ' + tk.rsv.length + '回）</b>' + (tkLine(tk) ? '<small class="note">' + tkLine(tk) + '</small>' : '') + '</p></div>'; });
+  var grpN = want.concat(waits).filter(isGroupKey).length;
+  if (!trial && grpN) html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">' + GROUP_NAME + 'は、1人1回' + yen(GROUP_FEE) + 'です</b><small class="note">回数券は使いません。お支払いは教室でお願いします。</small></p></div>';
+  if (!trial) [party].filter(function(){ return want.concat(waits).length > grpN; }).forEach(function(g){ var tk = tkOf(name, g); html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">' + (g ? '団体' : '個人') + 'の回数券は残り' + Math.max(0, tk.left) + '回です（予約中 ' + tk.rsv.length + '回）</b>' + (tkLine(tk) ? '<small class="note">' + tkLine(tk) + '</small>' : '') + '</p></div>'; });
   else { html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">初回体験の料金は' + yen(TRIAL_PRICE) + '（税込）です</b><small class="note">お支払いは教室でお願いします。</small></p></div>'; all.forEach(function(x){ state.member[x] = false; }); }
   picked = []; waits = []; $('fTrial').checked = false; $('fRef').value = ''; $('fCount').value = '1'; renderMore(); save();
   if (want.length > 1) html = '<p style="margin-bottom:8px"><b class="num">' + want.length + '件のうち' + okN + '件が確定しました</b></p>' + html;
@@ -995,13 +999,15 @@ function tkStore(who, g){
   var i = PLAYERS.map(function(x){ return x.name; }).indexOf(who);
   return {bought: TICKET_SIZE, used: i > 0 ? (i % 8 === 0 ? 3 : i % 3) : 1};   // sample start; production begins from the academy's own list
 }
+/* Which ticket a booking uses: siblings taking one slot together = group ticket, alone = individual. Trials and the junior-high group are paid per lesson. */
+function ticketKind(k){ var b = state.b[k]; return b.trial || isGroupKey(k) ? '' : b.more && b.more.length ? 'group' : 'solo'; }
 function tkOf(who, g){
-  var s = tkStore(who, g), keys = Object.keys(state.b).filter(function(k){ return state.b[k].name === who && isGroupKey(k) === !!g && !state.b[k].trial && !state.b[k].absent; }).sort(byKey);
+  var s = tkStore(who, g), keys = Object.keys(state.b).filter(function(k){ return state.b[k].name === who && ticketKind(k) === (g ? 'group' : 'solo') && !state.b[k].absent; }).sort(byKey);
   var done = keys.filter(function(k){ return passed(+k.split('-')[0]); }), rsv = keys.filter(function(k){ return done.indexOf(k) < 0; });
   var used = s.used + done.length, left = s.bought - used;
   return {bought: s.bought, used: used, left: left, rsv: rsv, done: done, free: left - rsv.length};
 }
-function hasGroup(who){ return !!state.tkg[who] || Object.keys(state.b).some(function(k){ return isGroupKey(k) && state.b[k].name === who && !state.b[k].trial; }); }
+function hasGroup(who){ return !!state.tkg[who] || Object.keys(state.b).some(function(k){ return state.b[k].name === who && ticketKind(k) === 'group'; }); }
 function tkLine(k){ return k.free < 0 ? '予約に対して回数券が' + (-k.free) + '回分足りません。次のレッスンのときにご購入ください。' : k.left <= TICKET_LOW ? '残りが少なくなっています。次のレッスンのときにご購入ください。' : ''; }
 function tkCardHTML(who, g){
   var k = tkOf(who, g), h = '', warn = tkLine(k), start = Math.max(0, Math.min(k.used - 1, k.bought - TICKET_SIZE));   // keep the last used ticket in view and fill a row of four
@@ -1009,7 +1015,7 @@ function tkCardHTML(who, g){
     var c = i < k.used ? 'used' : i < k.used + k.rsv.length ? 'rsv' : '';
     h += '<div class="tk-one ' + c + '">' + (c === 'used' ? ICON_USED : ICON_TK) + (c === 'used' ? '使用済' : c ? '予約中' : '利用可能') + '</div>';
   }
-  return '<div class="tk"><p class="note">' + (g ? '団体' : '個人') + 'レッスン回数券</p><div class="tk-top"><b class="num">残り' + Math.max(0, k.left) + '回</b><span class="note">有効期限なし</span></div>'
+  return '<div class="tk"><p class="note">' + (g ? '団体レッスン回数券（兄弟で受けるとき）' : '個人レッスン回数券') + '</p><div class="tk-top"><b class="num">残り' + Math.max(0, k.left) + '回</b><span class="note">有効期限なし</span></div>'
     + '<div class="tk-grid">' + h + '</div>' + (k.rsv.length ? '<p class="note num" style="margin-top:10px">このうち予約中 ' + k.rsv.length + '回。新しく予約できるのは ' + Math.max(0, k.free) + '回分です。</p>' : '')
     + (warn ? '<div class="notice" style="margin-top:10px">' + warn + '</div>' : '') + '</div>';
 }
@@ -1021,15 +1027,15 @@ function renderTicket(){
   $('tkCard').innerHTML = tkCardHTML(who, false) + (hasGroup(who) ? tkCardHTML(who, true) : '');
   // Each family sees only the price that applies to them.
   $('tkPrice').innerHTML = (old ? '<div class="notice"><b>在籍の方は、' + OLD_PRICE_MONTH + '月中のご購入に限り、特別料金です。</b><br>' + (OLD_PRICE_MONTH + 1) + '月からは、12月までの料金に戻ります。</div>' : '')
-    + '<table class="price"><thead><tr><th></th><th>個人（70分）</th><th>団体</th></tr></thead><tbody>' + TICKET_KINDS.map(function(c){ return '<tr><th>' + c + '回券</th><td class="num">' + priceCell(false, c) + '</td><td class="num">' + priceCell(true, c) + '</td></tr>'; }).join('') + '</tbody></table>'
-    + '<p class="note" style="margin-top:8px">持てる回数券は、個人・団体それぞれ' + TICKET_MAX + '回分（4回券2つ分）までです。お支払いは教室でお願いします。</p>';
+    + '<table class="price"><thead><tr><th></th><th>個人（70分）</th><th>団体（兄弟・70分）</th></tr></thead><tbody>' + TICKET_KINDS.map(function(c){ return '<tr><th>' + c + '回券</th><td class="num">' + priceCell(false, c) + '</td><td class="num">' + priceCell(true, c) + '</td></tr>'; }).join('') + '</tbody></table>'
+    + '<p class="note" style="margin-top:8px">持てる回数券は、個人・団体それぞれ' + TICKET_MAX + '回分（4回券2つ分）までです。お支払いは教室でお願いします。<br>' + GROUP_NAME + '（120分）は、回数券を使わず、1回' + yen(GROUP_FEE) + 'です。</p>';
   var all = Object.keys(state.b).filter(function(x){ return state.b[x].name === who && !state.b[x].trial; }).sort(byKey), rsv = all.filter(function(x){ return !passed(+x.split('-')[0]) && !state.b[x].absent; });
-  $('tkHist').innerHTML = rsv.concat(all.filter(function(x){ return rsv.indexOf(x) < 0; }).reverse()).map(function(x){ return '<li><span class="num">' + esc(label(x)) + '</span><br><small class="note">' + (isGroupKey(x) ? '団体の回数券：' : '個人の回数券：') + (state.b[x].absent ? 'お休み（減っていません）' : rsv.indexOf(x) >= 0 ? '予約中（取り消すと戻ります）' : '1回使いました') + '</small></li>'; }).join('') || '<li class="note">' + MONTH + '月の予約はまだありません。</li>';
+  $('tkHist').innerHTML = rsv.concat(all.filter(function(x){ return rsv.indexOf(x) < 0; }).reverse()).map(function(x){ return '<li><span class="num">' + esc(label(x)) + '</span><br><small class="note">' + (isGroupKey(x) ? '1回' + yen(GROUP_FEE) + '（回数券は使いません）' : (ticketKind(x) === 'group' ? '団体の回数券：' : '個人の回数券：') + (state.b[x].absent ? 'お休み（減っていません）' : rsv.indexOf(x) >= 0 ? '予約中（取り消すと戻ります）' : '1回使いました')) + '</small></li>'; }).join('') || '<li class="note">' + MONTH + '月の予約はまだありません。</li>';
 }
 function renderTickets(){
   var names = [], g = !!state.tkTab;
   Array.prototype.forEach.call(document.querySelectorAll('#tkKind button'), function(x){ x.setAttribute('aria-pressed', (x.dataset.g === '1') === g); });
-  Object.keys(state.b).sort(byKey).forEach(function(k){ if (isGroupKey(k) === g && !state.b[k].trial && names.indexOf(state.b[k].name) < 0) names.push(state.b[k].name); });
+  Object.keys(state.b).sort(byKey).forEach(function(k){ if (ticketKind(k) === (g ? 'group' : 'solo') && names.indexOf(state.b[k].name) < 0) names.push(state.b[k].name); });
   
   var rows = names.map(function(n){ return {n: n, k: tkOf(n, g)}; }).sort(function(a, b){ return a.k.free - b.k.free || a.k.left - b.k.left; });
   var low = rows.filter(function(x){ return x.k.left <= TICKET_LOW; }), keep = $('tkWho').value;
@@ -1037,7 +1043,7 @@ function renderTickets(){
   $('tkList').innerHTML = rows.map(function(x){
     return '<div class="tk-row' + (x.k.left <= TICKET_LOW || x.k.free < 0 ? ' low' : '') + '"><span>' + esc(x.n) + ' <small class="note">' + esc(gradeOf(x.n)) + '</small><br><b class="num">残り' + Math.max(0, x.k.left) + '回</b> <small class="note num">予約中 ' + x.k.rsv.length + '回' + (x.k.free < 0 ? '・' + (-x.k.free) + '回分不足' : '') + '</small><br><select data-mem="' + esc(x.n) + '" aria-label="' + esc(x.n) + 'の料金"><option value="1">在籍（1月は特別料金）</option><option value="0"' + (isMember(x.n) ? '' : ' selected') + '>新規（新しい料金）</option></select></span>'
       + '<span class="acts">' + TICKET_KINDS.map(function(c){ return '<button type="button" class="btn small" data-tk="buy" data-c="' + c + '" data-n="' + esc(x.n) + '"' + (x.k.left + c > TICKET_MAX ? ' disabled' : '') + '>＋' + c + '回<br><small class="num">' + yen(priceOf(x.n, g, c)) + '</small></button>'; }).join('') + '<button type="button" class="btn sub small" data-tk="back" data-n="' + esc(x.n) + '">1回戻す</button><button type="button" class="btn sub small" data-tk="use" data-n="' + esc(x.n) + '">1回使う</button></span></div>';
-  }).join('');
+  }).join('') || '<p class="note">いまはいません。</p>';
   $('tkWho').innerHTML = low.map(function(x){ return '<option' + (x.n === keep ? ' selected' : '') + ' value="' + esc(x.n) + '">' + esc(x.n) + '（残り' + Math.max(0, x.k.left) + '回）</option>'; }).join('') || '<option value="">いまはいません</option>';
   renderTkText();
 }
@@ -1183,7 +1189,7 @@ function renderPost(){
     + 'いつもBaseball Hero Academyをご利用いただき、ありがとうございます！\n\n'
     + '【' + COACH[coach] + 'コーチ 残り可能枠】\n\n'
     + (lines.length ? lines.join('\n') : coaches(coach) ? '今月の枠はすべて埋まりました。' : '今月の担当日はありません。') + '\n\n'
-    + (grp.length ? '【' + GROUP_NAME + '（定員' + GROUP_CAP + '人）】\n\n' + grp.join('\n') + '\n\n' : '')
+    + (grp.length ? '【' + GROUP_NAME + '（定員' + GROUP_CAP + '人・1回' + yen(GROUP_FEE) + '）】\n\n' + grp.join('\n') + '\n\n' : '')
     + '個人レッスンの時刻は開始時刻です（1枠70分）。\n'
     + 'ご予約は先着順です。プロフィールのリンクからお申込みください。';
 }
@@ -1277,7 +1283,7 @@ $('barBtn').onclick = function(){ if (moving){ doMove(); return; } $('formSec').
 $('submitBtn').onclick = submit;
 $('pickSummary').onclick = function(e){ var b = e.target.closest('button[data-unpick]'); if (!b) return; var k = b.dataset.unpick, no = function(x){ return x !== k; }; picked = picked.filter(no); waits = waits.filter(no); renderSlots(); renderBar(); };
 $('fCount').onchange = renderMore;
-$('fTrial').onchange = function(){ renderBar(); renderSlots(); };
+$('fTrial').onchange = function(){ renderBar(); renderSlots(); renderMore(); };
 $('kidTabs').onclick = function(e){ var b = e.target.closest('button[data-kid]'); if (!b) return; state.kid = +b.dataset.kid; save(); renderGrow(); };
 $('shareCopy').onclick = function(){ copyText($('shareText'), $('shareMsg')); };
 $('myList').onclick = function(e){

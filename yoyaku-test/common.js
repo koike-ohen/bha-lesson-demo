@@ -83,7 +83,7 @@ const readMore = (box) => Array.from(box.querySelectorAll('.person'), (x) => Obj
 /** What is wrong with the names and contact details; empty when nothing is. */
 function peopleError(f) {
   const names = [f.name].concat(f.more.map((x) => x.name)).map((x) => x.replace(/[\s　]/g, ''));
-  return !f.name ? '選手のお名前を入れてください。' : !f.contact ? 'Instagramのお名前を入れてください。' : !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(f.mail) ? 'メールアドレスをお確かめください。'
+  return !f.name ? '選手のお名前を入れてください。' : !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(f.mail) ? 'メールアドレスをお確かめください。'
     : names.includes('') ? '参加する方全員のお名前を入れてください。' : new Set(names).size !== names.length ? '同じお名前が2つ入っています。' : '';
 }
 

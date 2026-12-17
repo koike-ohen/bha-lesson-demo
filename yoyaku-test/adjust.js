@@ -15,6 +15,8 @@ const full = (k) => labelOf(k, timeOf(k));
 const brief = (k) => { const d = parts(k)[0]; return d + '日（' + dow(d) + '）' + timeOf(k).split('〜')[0] + '〜'; };
 const rank = (p, k) => '第' + (p.wishes.indexOf(k) + 1) + '希望';
 const who = (p) => esc(p.name) + '（' + esc(p.grade) + (p.count > 1 ? '・計' + p.count + '人' : '') + '）';
+/** 1 = the earliest. Withdrawn wishes are not in the list, so the numbers have no gaps. */
+const turnOf = (p) => '受付' + (W().list.filter((x) => Number(x.id.slice(1)) < Number(p.id.slice(1))).length + 1) + '番目';
 const mark = (p) => (p.prio ? ' <span class="tag wait">優先</span>' : '');
 /** The best wish this person could still get if they gave up slot k. */
 const spare = (p, k) => { const rest = { ...draft }; delete rest[k]; return p.wishes.find((x) => x !== k && !rest[x] && W().open[x] && !blocked(rest, p, x, W().dayMax)); };
@@ -103,7 +105,7 @@ function renderPeople(all, adj) {
   $('aPeopleNote').textContent = adj ? '優先の方、希望の回数に足りない方の順です。緑の点線の枠は空いていて、押すと入ります。' : '優先の印は、いま付けても、締め切りのあとに付けてもかまいません。翌月にも引き継ぎます。';
   $('aList').innerHTML = !all.length ? '<p class="note">まだ希望は届いていません。</p>' : [...all].sort((a, b) => b.prio - a.prio || behind(a, b)).map((p) => {
     const got = gotOf(p);
-    return '<div class="pc' + (adj && !got.length ? ' short' : '') + '"><h4>' + who(p) + mark(p) + '<em class="num">' + p.want + '回希望' + (adj ? ' → <b>' + got.length + '回</b>' : '') + '</em></h4><div class="foot" style="margin-top:6px"><button type="button" class="pr" data-prio="' + esc(p.id) + '" aria-pressed="' + p.prio + '">' + (p.prio ? '優先を外す' : '優先にする') + '</button><button type="button" class="pr" data-info="' + esc(p.id) + '">くわしく</button></div><div class="ws">' + p.wishes.map((k, i) => {
+    return '<div class="pc' + (adj && !got.length ? ' short' : '') + '"><h4>' + who(p) + mark(p) + '<em class="num">' + turnOf(p) + '・' + p.want + '回希望' + (adj ? ' → <b>' + got.length + '回</b>' : '') + '</em></h4><div class="foot" style="margin-top:6px"><button type="button" class="pr" data-prio="' + esc(p.id) + '" aria-pressed="' + p.prio + '">' + (p.prio ? '優先を外す' : '優先にする') + '</button><button type="button" class="pr" data-info="' + esc(p.id) + '">くわしく</button></div><div class="ws">' + p.wishes.map((k, i) => {
       const t = '<small>第' + (i + 1) + '希望</small>' + brief(k);
       if (!adj) return '<span class="w num">' + t + '</span>';
       if (got.includes(k)) return '<span class="w got num">' + t + '<small>決まり</small></span>';
@@ -117,7 +119,7 @@ function renderPeople(all, adj) {
 /* ---------- dialogs ---------- */
 function openCell(k) {
   const now = draft[k] && person(draft[k]), adj = adjusting(), others = W().list.filter((p) => p.wishes.includes(k) && p.id !== draft[k]).sort((a, b) => b.prio - a.prio || behind(a, b) || a.wishes.indexOf(k) - b.wishes.indexOf(k));
-  const count = (p) => p.want + '回希望' + (adj ? 'のうち' + gotOf(p).length + '回' : '');
+  const count = (p) => p.want + '回希望' + (adj ? 'のうち' + gotOf(p).length + '回' : '') + '・' + turnOf(p);
   const next = now && spare(now, k);
   cellKey = k;
   openDialog('<h3 class="num">' + esc(full(k)) + '</h3>' + (adj ? '<p>いま：<b>' + (now ? who(now) + '</b>' + mark(now) + '　' + rank(now, k) + '・' + count(now) : '空き</b>') + '</p>' : '')
@@ -133,7 +135,7 @@ function offer(p) {
 }
 function openInfo(id) {
   const p = person(id), line = (k, v) => (v ? '<div><small>' + k + '</small>' + esc(v) + '</div>' : '');
-  openDialog('<h3>' + esc(p.name) + ' さん' + mark(p) + '</h3><div class="dl">' + line('学年', p.grade) + line('一緒に受ける方', p.more) + line('受けたい回数', p.want + '回') + line('希望', p.wishes.map(brief).join(' → ')) + line('Instagram', p.contact) + line('メール', p.mail) + line('メモ', p.memo) + line('受付番号', p.id) + '</div>'
+  openDialog('<h3>' + esc(p.name) + ' さん' + mark(p) + '</h3><div class="dl">' + line('学年', p.grade) + line('一緒に受ける方', p.more) + line('受けたい回数', p.want + '回') + line('希望', p.wishes.map(brief).join(' → ')) + line('Instagram', p.contact) + line('メール', p.mail) + line('メモ', p.memo) + line('受付', turnOf(p) + '（' + p.id + '）') + '</div>'
     + (view.set.pageUrl ? '<p class="note">この方専用のページです。ご本人だけに送ってください。</p><p><button type="button" class="btn sub small" data-wlink="' + esc(id) + '">専用リンクをコピー</button> <span class="note" role="status"></span></p>' : '')
     + '<p style="margin-top:14px"><button type="button" class="btn sub small" data-unwish="' + esc(id) + '">この希望を取り下げる</button></p>' + closeBtn);
 }

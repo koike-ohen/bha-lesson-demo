@@ -22,8 +22,8 @@ function renderWishPart() {
   renderOutcome(ph, list);
   if ($('wishArea').hidden) return false;
   $('title').textContent = cal.y + '年' + cal.m + '月 レッスンのご希望';
-  $('wishNotice').innerHTML = ph === 'before' ? '<div class="notice"><b>ご希望の受付は、<span class="num">' + esc(openText(pub.openAt)) + '</span> に始まります。</b><br>締め切りは ' + esc(openText(pub.closeAt)) + ' です。先着順ではないので、急がなくて大丈夫です。</div>'
-    : ph === 'wish' ? '<div class="notice"><b class="num">受付：' + esc(period()) + '</b><br>先着順ではありません。この期間なら、いつ出しても同じです。締め切りまで、何度でも直せます。</div><p class="note">ご希望をもとに教室で日程を調整し、' + esc(newsText()) + '</p>'
+  $('wishNotice').innerHTML = ph === 'before' ? '<div class="notice"><b>ご希望の受付は、<span class="num">' + esc(openText(pub.openAt)) + '</span> に始まります。</b><br>締め切りは ' + esc(openText(pub.closeAt)) + ' です。お申し込みの早い順をもとに、教室で日程を調整して決定します。</div>'
+    : ph === 'wish' ? '<div class="notice"><b class="num">受付：' + esc(period()) + '</b><br>お申し込みの早い順をもとに、教室で日程を調整して決定します。締め切りまで何度でも直せて、直しても順番は変わりません。</div><p class="note">結果は、' + esc(newsText()) + '</p>'
       : '<div class="notice"><b>ただいま教室で調整しています。</b><br>ご希望の受付は、' + esc(openText(pub.closeAt)) + ' に締め切りました。結果は、' + esc(newsText()) + '</div>';
   $('wishMine').hidden = !list.length || filling;
   if (!$('wishMine').hidden) {

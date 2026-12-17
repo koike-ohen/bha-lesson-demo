@@ -1,13 +1,13 @@
 /* gas/Assign.gs から自動で作る。直すのは元のほう（test/pack.js で写る） */
 /**
- * 希望から下書きを作る決まり。申し込んだ時刻と順番は、どこにも使わない。
+ * 希望から下書きを作る決まり。申し込みの早い順（受付番号の順）に配る。
  * コーチの画面でも同じ決まりを使うため、test/pack.js がこのファイルを site/assign.js に写す。
  */
 const WISH_MAX = 8;   // 第8希望まで。受けたい回数の上限でもある（4回券2つ分）
 
 function dayNo(key) { return Number(String(key).split('-')[0]); }
-/** くじの番号。同じ文字列なら、いつ計算しても同じになる（やり直して結果を選べないように）。 */
-function lot(text) {
+/** 内容の目印。同じ文字列なら、いつ計算しても同じになる（別の画面で変わっていないかを確かめるため）。 */
+function digest(text) {
   let h = 2166136261;
   for (const c of String(text)) h = Math.imul(h ^ c.codePointAt(0), 16777619);
   h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
@@ -23,14 +23,14 @@ function blocked(plan, p, key, dayMax) {
   return '';
 }
 /**
- * 優先の人に先に opt.prioSlots 枠まで。そのあと全員に1人1回分ずつ、残っている中でいちばん上の希望へ。次の周は逆の順番から。
- * people: [{ id, lot, want, wishes, prio, days }]　opt: { prioSlots, dayMax, taken: { '5-1': 1 } }
+ * 優先の人に先に opt.prioSlots 枠まで。そのあと全員に1人1回分ずつ、残っている中でいちばん上の希望へ。どの周も早い人から。
+ * people: [{ id, turn, want, wishes, prio, days }]　opt: { prioSlots, dayMax, taken: { '5-1': 1 } }
  */
 function assign(people, opt) {
-  const plan = {}, line = people.slice().sort(function (a, b) { return a.lot - b.lot || (a.id < b.id ? -1 : 1); });
+  const plan = {}, line = people.slice().sort(function (a, b) { return a.turn - b.turn; });
   const deal = function (group, rounds) {
     for (let round = 0; round < rounds; round++) {
-      (round % 2 ? group.slice().reverse() : group).forEach(function (p) {
+      group.forEach(function (p) {
         if (heldBy(plan, p.id).length > round) return;   // 先に決まった分があれば、ほかの人が追いつくまで待つ
         const key = p.wishes.filter(function (k) { return !plan[k] && !opt.taken[k] && !blocked(plan, p, k, opt.dayMax); })[0];
         if (key) plan[key] = p.id;

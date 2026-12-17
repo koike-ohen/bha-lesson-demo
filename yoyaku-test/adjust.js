@@ -1,5 +1,6 @@
 /* コーチの画面のうち、希望を見て決めるところ。入れ替えは画面ですぐ変わり、保存は裏で行う。 */
 let draft = {}, undo = [], told = '', side = 'aDays', cellKey = '', wishRid = '';
+const BACK = '1つ前に戻しました。', TOLD_MS = 4000;
 let saving = null, dirty = false, saveErr = '';   // saving = the promise of the save under way
 
 const W = () => view.wish;
@@ -15,6 +16,8 @@ const brief = (k) => { const d = parts(k)[0]; return d + '日（' + dow(d) + '�
 const rank = (p, k) => '第' + (p.wishes.indexOf(k) + 1) + '希望';
 const who = (p) => esc(p.name) + '（' + esc(p.grade) + (p.count > 1 ? '・計' + p.count + '人' : '') + '）';
 const mark = (p) => (p.prio ? ' <span class="tag wait">優先</span>' : '');
+/** The best wish this person could still get if they gave up slot k. */
+const spare = (p, k) => { const rest = { ...draft }; delete rest[k]; return p.wishes.find((x) => x !== k && !rest[x] && W().open[x] && !blocked(rest, p, x, W().dayMax)); };
 const behind = (a, b) => gotOf(a).length / a.want - gotOf(b).length / b.want;
 
 /** Called whenever a fresh view arrives. Local changes not yet saved win over it. */
@@ -33,7 +36,7 @@ function change(text, work) {
 function save() {
   dirty = true; saveErr = '';
   if ($('dlg').open) $('dlg').close();
-  if (!saving) saving = saveLoop().finally(() => { saving = null; takeView(); render(); });
+  if (!saving) saving = saveLoop().finally(() => { saving = null; takeView(); render(); if (told === BACK && !undo.length) setTimeout(() => { if (told === BACK && !undo.length) { told = ''; render(); } }, TOLD_MS); });
   render();
 }
 async function saveLoop() {
@@ -70,8 +73,8 @@ function renderAdjust() {
   $('fixBtn').hidden = !adj; $('fixBtn').disabled = !all.length;
   const tiles = adj ? [['申し込み', all.length + '人'], ['希望の回数どおり', done.length + '人'], ['1回も入っていない', none.length + '人'], ['空いている枠', able.filter((k) => !draft[k]).length + '／' + able.length]]
     : [['申し込み', all.length + '人'], ['希望の回数の合計', all.reduce((n, p) => n + p.want, 0) + '回'], ['個人の枠', able.length + '枠'], ['希望が0人の枠', able.filter((k) => !all.some((p) => p.wishes.includes(k))).length + '枠']];
-  $('aTiles').innerHTML = tiles.map(([a, b]) => '<div class="tile"><small>' + a + '</small><b class="num">' + b + '</b></div>').join('');
-  $('aTold').innerHTML = !adj || (!told && !undo.length && !saveErr && !saving) ? '' : '<div class="notice" role="status" style="margin-top:12px">' + (told || '入れ替えた内容があります。') + '<br><small class="note">' + (saveErr ? '<b class="err">まだ保存できていません。</b>' + esc(saveErr) : saving || dirty ? '保存しています。' : '保存しました。') + '</small>'
+  $('aTiles').innerHTML = tiles.map(([a, b], i) => (adj && i === 2 && none.length ? '<button type="button" class="tile short" data-short><small>' + a + '</small><b class="num">' + b + '</b><small>押すと、その人が出ます</small></button>' : '<div class="tile"><small>' + a + '</small><b class="num">' + b + '</b></div>')).join('');
+  $('aTold').innerHTML = !adj || (!told && !undo.length && !saveErr && !saving) ? '' : '<div class="notice" role="status">' + (told || '入れ替えた内容があります。') + '<br><small class="note">' + (saveErr ? '<b class="err">まだ保存できていません。</b>' + esc(saveErr) : saving || dirty ? '保存しています。' : '保存しました。') + '</small>'
     + (saveErr ? ' <button type="button" class="btn sub small" id="saveAgain">もう一度保存する</button>' : '') + (undo.length ? ' <button type="button" class="btn sub small" id="undoBtn">1つ前に戻す</button>' : '') + '</div>';
   $('remakeBtn').hidden = !adj || (!W().edited && !dirty && !saving);
   document.querySelectorAll('[data-aside]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aside === side)));
@@ -83,7 +86,7 @@ function renderDays(all, adj) {
   $('aDaysNote').textContent = adj ? '枠を押すと、そこを希望している人が出ます。押して入れ替えられます。' : '枠ごとの、希望している人の数です。押すと、お名前が出ます。';
   $('aSheet').innerHTML = '<tr><th>日にち</th>' + Array.from({ length: most }, (_, i) => '<th>' + (i + 1) + '枠目</th>').join('') + '</tr>' + list.map((d) => '<tr><td class="num">' + d + '日（' + dow(d) + '）<br><i class="chip c-' + view.days[d].coach + '">' + COACH[view.days[d].coach] + '</i></td>' + Array.from({ length: most }, (_, i) => {
     const t = slotsOf(d)[i], k = d + '-' + (i + 1);
-    if (!t) return '<td class="none">—</td>';
+    if (!t) return '<td class="none blank">—</td>';
     const top = '<small class="num">' + t.split('〜')[0] + '〜</small><br>';
     if (isGroup(k)) return '<td class="none">' + top + '<small>硬式グループ</small></td>';
     if (!W().open[k]) return '<td class="none">' + top + '<small>' + (at(k, '確定').map((b) => esc(b.name)).join('、') || '終了') + (at(k, '確定').length ? '<br>予約済み' : '') + '</small></td>';
@@ -115,8 +118,10 @@ function renderPeople(all, adj) {
 function openCell(k) {
   const now = draft[k] && person(draft[k]), adj = adjusting(), others = W().list.filter((p) => p.wishes.includes(k) && p.id !== draft[k]).sort((a, b) => b.prio - a.prio || behind(a, b) || a.wishes.indexOf(k) - b.wishes.indexOf(k));
   const count = (p) => p.want + '回希望' + (adj ? 'のうち' + gotOf(p).length + '回' : '');
+  const next = now && spare(now, k);
   cellKey = k;
   openDialog('<h3 class="num">' + esc(full(k)) + '</h3>' + (adj ? '<p>いま：<b>' + (now ? who(now) + '</b>' + mark(now) + '　' + rank(now, k) + '・' + count(now) : '空き</b>') + '</p>' : '')
+    + (adj && now && others.length ? '<p class="after">替えると、' + esc(now.name) + 'さんは<b class="num">' + (gotOf(now).length - 1) + '回</b>になります。' + (next ? rank(now, next) + 'の' + brief(next) + 'が空いているので、続けて入れられます。' : 'ほかの希望に、いま入れられる空きはありません。') + '</p>' : '')
     + '<p class="note" style="margin-top:12px">' + (others.length ? 'この枠を希望している' + (now ? 'ほかの' : '') + '人' : 'この枠を希望している' + (now ? 'ほかの' : '') + '人はいません。') + '</p>'
     + others.map((p) => { const why = adj ? whyNot(p, k) : ''; return '<div class="choice"><span>' + who(p) + mark(p) + '<br><small class="note num">' + rank(p, k) + '・' + count(p) + (why ? '・' + why : '') + '</small></span>' + (!adj || why ? '' : '<button type="button" class="btn small" data-swap="' + esc(p.id) + '">' + (now ? 'この人に替える' : 'この人を入れる') + '</button>') + '</div>'; }).join('')
     + '<div class="foot">' + (now ? '<button type="button" class="btn sub" data-clear>空きにする</button>' : '') + '<button type="button" class="btn sub" data-close>閉じる</button></div>');
@@ -165,14 +170,14 @@ async function openFix() {
 /** Returns true when the click belonged to this part. */
 function adjustClick(b) {
   const x = b.dataset;
-  if (x.aside) { side = x.aside; render(); } else if (x.acell) openCell(x.acell);
+  if (x.aside) { side = x.aside; render(); } else if ('short' in x) { side = 'aPeople'; render(); $('aPeopleNote').scrollIntoView({ block: 'start' }); } else if (x.acell) openCell(x.acell);
   else if (x.put) { const [id, k] = x.put.split('|'); change(esc(person(id).name) + 'さんを、' + brief(k) + 'に入れました。', () => { draft[k] = id; }); }
   else if (x.swap) {
     const k = cellKey, out = draft[k] && person(draft[k]);
     change('', () => { draft[k] = x.swap; });
     told = esc(person(x.swap).name) + 'さんを、' + brief(k) + 'に入れました。' + (out ? offer(out) : ''); render();
   } else if ('clear' in x) { const k = cellKey, out = person(draft[k]); change(esc(out.name) + 'さんを外し、' + brief(k) + 'を空きにしました。', () => { delete draft[k]; }); }
-  else if (b.id === 'undoBtn') { draft = undo.pop(); told = '1つ前に戻しました。'; save(); }
+  else if (b.id === 'undoBtn') { draft = undo.pop(); told = BACK; save(); }
   else if (b.id === 'saveAgain') save();
   else if (x.prio) remake(b, 'adminPrio', x.prio, !person(x.prio).prio);
   else if (b.id === 'remakeBtn') { if (pressTwice(b, '手直しを消して作り直す')) redo('adminRemake'); }

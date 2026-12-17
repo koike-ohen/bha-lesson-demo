@@ -232,3 +232,19 @@ dialog h3{font-size:18px;margin-bottom:6px}.dl{margin:8px 0;font-size:15px;overf
 .sides{margin:16px 16px 0}.sides button{flex:1 1 auto}
 .wl li.card{display:block}.plain{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.plain li,.wl .plain li{display:flex;gap:8px;align-items:center;border:0;padding:0;background:none}
 .wl .plain .rank{flex:none;min-width:4.6em}
+/* after a swap, the next step and the way back stay in reach wherever the coach has scrolled to */
+#aTold .notice{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(680px,calc(100% - 20px));margin:0;box-shadow:0 6px 24px rgba(10,20,50,.35);font-size:15px;line-height:1.5}
+#tPlan:has(#aTold .notice){padding-bottom:190px}
+button.tile{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tile.short{border-color:var(--red)}.tile.short b{color:var(--red)}
+.after{margin:8px 0 0;padding:8px 10px;background:#FFF4D6;border-radius:5px;font-size:15px;line-height:1.5}
+/* on a phone each day becomes a block of three across, so no slot hides off the side */
+@media (max-width:640px){
+  #aSheet,#aSheet tbody{display:block;min-width:0}
+  #aSheet tr{display:grid;grid-template-columns:repeat(3,1fr)}
+  #aSheet tr:first-child,#aSheet td.blank,#aSheet td:first-child br{display:none}
+  #aSheet td{border:0;padding:8px;min-width:0;vertical-align:top}
+  #aSheet td:first-child{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:#E9EDF5;padding:5px 8px;font-weight:700}
+  #aSheet button.cell{min-height:60px;display:flex;flex-direction:column;align-items:flex-start}
+  #aSheet button.cell br{display:none}
+}

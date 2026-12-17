@@ -163,7 +163,7 @@ tr.offrow td{background:#F1F3F7;color:var(--mute)}
 @media (max-width:480px){.tk-row{grid-template-columns:1fr}}
 /* parent sub-pages, video questions, opening notice */
 .pnav{display:flex;gap:6px;padding:10px 16px 0;max-width:480px;margin:0 auto}
-.pnav button{flex:1;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 4px;font-size:15px}
+.pnav[hidden],.pnav button[hidden]{display:none}.pnav button{flex:1;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 4px;font-size:15px}
 .pnav button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
 @media (max-width:420px){.pnav{flex-wrap:wrap}.pnav button{flex:1 1 40%}}
 .ptab{display:none}.ptab.on{display:block}
@@ -332,6 +332,11 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
   </div>
 
   <div class="p-wrap ptab on" id="pBook">
+    <section class="sec" id="mySec" hidden>
+      <h2 id="myTitle">予約が完了している日</h2>
+      <p class="note" id="dueNote"></p>
+      <ul class="mylist" id="myList"></ul>
+    </section>
     <section class="sec">
       <div id="trialNote"></div>
       <div id="openNote"></div>
@@ -342,12 +347,13 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
       <p class="legend">
         <span><i class="chip c-omi">大見</i> 大見コーチ</span>
         <span id="legTani"><i class="chip c-tani">谷岡</i> 谷岡コーチ</span>
-        <span>「残」は空いている枠の数です</span>
+        <span>「空き」の日は、予約できる時間があります</span>
       </p>
     </section>
     <section class="sec" id="slotSec" hidden>
       <h2 id="slotTitle">2. 時間を選ぶ</h2>
-      <p class="note">空いている枠を押すと選べます。続けてほかの日も選べます。「満」の枠を押すと、空き待ちに入れます。</p>
+      <p class="note">空いている枠を押すと選べます。続けてほかの日も選べます。同じ日は2枠までで、となりの時間も選ぶと2枠続けて受けられます。「満」の枠を押すと、キャンセル待ちに入れます。</p>
+      <p class="note" id="slotMsg" role="alert" style="color:var(--ng);font-weight:700"></p>
       <div class="slots" id="slots"></div>
     </section>
     <section class="sec" id="formSec" hidden>
@@ -361,6 +367,8 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
         <div id="fMore"></div>
         <p class="note" id="partyNote" hidden>ご一緒に受けるレッスンは、団体の回数券を1回分使います。</p>
         <div class="field"><label for="fContact">Instagramのお名前（ご連絡用）</label><input id="fContact" autocomplete="off" placeholder="例）@yakyu_mama"></div>
+        <div class="field"><label for="fMail">メールアドレス（予約完了のお知らせ用）</label><input id="fMail" type="email" inputmode="email" autocomplete="off" placeholder="例）yakyu@example.com"></div>
+        <p class="note" style="margin-top:4px">試作では、メールは届きません。入れたアドレスも残りません。</p>
         <label class="check"><input type="checkbox" id="fTrial"><span><b>初回体験レッスン（60分・3,000円税込）</b><br><small class="note">はじめての方はチェックを入れてください。枠は通常のレッスンと同じです。</small></span></label>
         <div class="field" id="refBox" hidden><label for="fRef">ご紹介者のお名前（任意）</label><input id="fRef" autocomplete="off" placeholder="例）野球 太郎"></div>
         <p class="note" id="formErr" style="color:var(--ng);margin-top:8px" role="alert"></p>
@@ -370,12 +378,7 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
     <section class="sec" id="resultSec" hidden>
       <h2>お申込みの結果</h2>
       <div id="resultBox"></div>
-      <p class="note" style="margin-top:8px">取れなかった枠は、カレンダーから別の枠を選び直すか、同じ枠の空き待ちに入れます。</p>
-    </section>
-    <section class="sec" id="mySec" hidden>
-      <h2>ご自分の予約</h2>
-      <p class="note" id="dueNote"></p>
-      <ul class="mylist" id="myList"></ul>
+      <p class="note" style="margin-top:8px">取れなかった枠は、カレンダーから別の枠を選び直すか、同じ枠のキャンセル待ちに入れます。</p>
     </section>
     <section class="sec">
       <h2>お友達に紹介する</h2>
@@ -506,7 +509,7 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
       <p class="note">お休みの方に印を付けると、回数券は減りません。</p>
       <div id="absList"></div>
       <h3 style="font-size:17px;margin-top:22px">保護者への当日の朝のお知らせ</h3>
-      <p class="note">忘れてしまうのを防ぐ、レッスン当日の朝に送る文章です。本番ではLINEで自動で届ける形にできます。</p>
+      <p class="note">忘れてしまうのを防ぐ、レッスン当日の朝9:00に送る文章です。本番ではLINEで自動で届ける形にできます。</p>
       <div class="field"><label for="remWho">送る相手</label><select id="remWho"></select></div>
       <div class="field"><label for="remText">お知らせ文</label><textarea class="post" id="remText" readonly style="height:230px"></textarea></div>
       <p style="margin-top:10px"><button class="btn" type="button" id="remCopy">文章をコピー</button> <span class="note" id="remMsg" role="status"></span></p>
@@ -529,6 +532,11 @@ body{background:#F7F8FB radial-gradient(#DDE3EE 1px,transparent 1.2px) 0 0/8px 8
           <div class="field"><label for="openState">いまの状態</label>
             <select id="openState"><option value="1">受付中</option><option value="0">受付前（開始の日時だけ見せる）</option></select></div>
         </div>
+      </div>
+      <div class="panel" style="margin:0 0 14px">
+        <h3 style="font-size:17px">保護者に見せる画面</h3>
+        <p class="note">最初は「予約する」だけです。印を付けると、保護者の画面に増えます。</p>
+        <div class="checks" id="showSet"></div>
       </div>
       <div class="panel" style="margin:0 0 14px">
         <h3 style="font-size:17px">保護者との決まり</h3>
@@ -567,11 +575,13 @@ var COACH = {omi:'大見', tani:'谷岡', off:'休み'};
 var GRADES = ['小1','小2','小3','小4','小5','小6','中1','中2','中3','高1','高2','高3'];
 var MENUS = ['投球フォーム','打撃フォーム','体の使い方','柔軟','トレーニング','守備'];
 var STORE_KEY = 'bha-demo-v3';
-var OPEN_AT_DEFAULT = '12月23日（水）12:00';   // the academy posts next month's schedule in the 4th week
+var OPEN_AT_DEFAULT = '12月28日（月）12:00';   // the academy posts next month's schedule in the 4th week
 var RUSH_LEAVE_OPEN = 9;      // stop the replay with a few slots left so the "remaining slots" post has content
 var RUSH_TICK_MS = 55;
 var SEED_FILL_RATIO = 0.6;    // how full the month looks when the demo is first opened
 var MAX_PER_PLAYER = 3;
+var DAY_MAX = 2;             // two lessons back to back are common; nobody takes three (confirmed 2026-12-17)
+var FEATURES = {pGrow:'成長の記録', pTicket:'回数券', pVideo:'動画で相談'};   // opened to parents one by one after booking is stable
 var DUE_DEFAULT = 2, VIDEO_DAYS_DEFAULT = 3;   // placeholders until the academy decides
 var PARTY_MAX = 4, LESSON_MIN = 70, TRIAL_MIN = 60;   // party size is a placeholder until the academy decides
 var SAMPLE_SIB = {name:'青葉 みなと', grade:'小4'};       // shows how one parent account switches between siblings
@@ -703,6 +713,8 @@ function upgrade(){
     var jr = PLAYERS.filter(function(p, i){ return /^中/.test(p.grade) && PLAYERS.map(function(x){ return x.name; }).indexOf(p.name) === i; });
     groupKeys().forEach(function(k, i){ for (var j = 0; j < [5, 3, 1][i]; j++) tryBook(k, {name:jr[(i * 3 + j) % jr.length].name, grade:jr[(i * 3 + j) % jr.length].grade, contact:'', mine:false}); });
   }
+  state.show = state.show || {};
+  if (state.openAt === '12月23日（水）12:00') state.openAt = OPEN_AT_DEFAULT;
   state.due = state.due || DUE_DEFAULT; state.vdays = state.vdays || VIDEO_DAYS_DEFAULT;
   (state.rec[PLAYERS[0].name] || []).forEach(function(x){ if (x.d === '12/10' && x.hw === undefined) x.hw = SAMPLE_HW; });
 }
@@ -725,7 +737,7 @@ function cancel(key){
   // a freed slot goes to whoever asked first, so nobody has to send or answer a message
   var slot = slotKey(key), next = (state.w[slot] || []).shift();
   if (state.w[slot] && !state.w[slot].length) delete state.w[slot];
-  if (next){ next.fromWait = true; tryBook(key, next); state.ev.unshift(label(key) + '　' + next.name + ' さん（' + next.grade + '）が空き待ちから確定'); state.ev = state.ev.slice(0, 5); }
+  if (next){ next.fromWait = true; tryBook(key, next); state.ev.unshift(label(key) + '　' + next.name + ' さん（' + next.grade + '）がキャンセル待ちから確定'); state.ev = state.ev.slice(0, 5); }
 }
 function passed(d){ return d <= state.today; }
 function canChange(key){ return +key.split('-')[0] - state.today >= state.due; }
@@ -753,9 +765,9 @@ function renderCal(){
     for (var s = 1; s <= slotsOf(d).length; s++) if (mineIn(d + '-' + s)) mine = true;
     var np = picked.concat(waits).filter(function(k){ return +k.split('-')[0] === d; }).length;
     h += '<button type="button" class="day' + (np ? ' picked' : '') + (left ? '' : ' full') + (selDay === d ? ' sel' : '') + (mine ? ' has-mine' : '') + '" data-d="' + d + '"'
-      + ' aria-label="' + MONTH + '月' + d + '日 ' + COACH[day.coach] + 'コーチ ' + (passed(d) ? '受付終了' : '残り' + left + '枠') + (np ? ' ' + np + '枠を選択中' : '') + '">'
+      + ' aria-label="' + MONTH + '月' + d + '日 ' + COACH[day.coach] + 'コーチ ' + (passed(d) ? '受付終了' : left ? '空きあり' : '満') + (np ? ' ' + np + '枠を選択中' : '') + '">'
       + '<span class="d num">' + d + '</span><i class="chip c-' + day.coach + '">' + COACH[day.coach] + '</i>'
-      + (np ? '<span class="pk num">選択' + np + '</span>' : '<span class="left num">' + (passed(d) ? '終了' : left ? '残' + left : '満') + '</span>') + '</button>';
+      + (np ? '<span class="pk num">選択' + np + '</span>' : '<span class="left num">' + (passed(d) ? '終了' : left ? '空き' : '満') + '</span>') + '</button>';
   }
   $('legTani').hidden = !coaches('tani');
   $('cal').innerHTML = h;
@@ -768,14 +780,14 @@ function renderSlots(){
   $('slotSec').hidden = false;
   $('slotTitle').textContent = '2. 時間を選ぶ　' + MONTH + '月' + selDay + '日（' + DOW[(FIRST_DOW + selDay - 1) % 7] + '）' + COACH[day.coach] + 'コーチ';
   for (var s = 1; s <= slotsOf(selDay).length; s++){
-    var key = selDay + '-' + s, b = full(key), grp = isGroup(selDay, s), left = seats(key).length - takenSeats(key).length;
-    var cls = 'slot', st = grp ? '残り' + left + '人' : '空き', dis = '';
+    var key = selDay + '-' + s, b = full(key), grp = isGroup(selDay, s);
+    var cls = 'slot', st = '空き', dis = '';
     if (mineIn(key)){ cls += ' mine'; st = 'ご予約済み'; dis = ' disabled'; }
     else if (passed(selDay)){ cls += ' taken'; st = '受付終了'; dis = ' disabled'; }
     else if (moving && grp !== isGroupKey(moving)){ cls += ' taken'; st = '変更先の対象外'; dis = ' disabled'; }
-    else if (b && myWait(key)){ cls += ' wait'; st = '空き待ち中'; dis = ' disabled'; }
-    else if (b && waits.indexOf(key) >= 0){ cls += ' wait'; st = '空き待ちを選択'; }
-    else if (b){ cls += ' taken'; st = state.open && !moving ? '満・空き待ちする' : '満'; dis = state.open && !moving ? '' : ' disabled'; }   // never show who took it
+    else if (b && myWait(key)){ cls += ' wait'; st = 'キャンセル待ち中'; dis = ' disabled'; }
+    else if (b && waits.indexOf(key) >= 0){ cls += ' wait'; st = 'キャンセル待ちを選択'; }
+    else if (b){ cls += ' taken'; st = state.open && !moving ? '満・キャンセル待ちする' : '満'; dis = state.open && !moving ? '' : ' disabled'; }   // never show who took it
     else if (!state.open){ st = '受付前'; dis = ' disabled'; }
     else if (picked.indexOf(key) >= 0){ cls += ' picked'; st = '選択中'; }
     h += '<button type="button" class="' + cls + '" data-k="' + key + '"' + dis + '><span class="no num">' + s + '</span>'
@@ -783,6 +795,9 @@ function renderSlots(){
   }
   $('slots').innerHTML = h;
 }
+function dayMine(d){ return bookedOn(d).filter(function(k){ return state.b[k].mine && k !== moving; }).map(slotKey).filter(function(k, i, a){ return a.indexOf(k) === i; }).length; }
+function dayPicks(d){ return picked.concat(waits).filter(function(k){ return +k.split('-')[0] === d; }).length; }
+function inRow(k, list){ var p = k.split('-'); return !isGroupKey(k) && list.some(function(x){ var q = x.split('-'); return q[0] === p[0] && Math.abs(q[1] - p[1]) === 1 && !isGroupKey(x); }); }
 function trialOn(){ return $('fTrial').checked && !moving; }
 function renderBar(){
   picked = state.open ? picked.filter(function(k){ return !full(k) && !mineIn(k); }) : [];
@@ -790,11 +805,11 @@ function renderBar(){
   if (trialOn()){ picked = picked.slice(-1); waits = picked.length ? [] : waits.slice(-1); }   // a first trial is one lesson
   var n = picked.length + waits.length;
   $('barBtn').disabled = !n; $('barBtn').textContent = moving ? '変更する' : '申込みへ';
-  $('barText').textContent = !state.open ? '受付開始までお待ちください' : moving && n ? '変更先：' + label(picked[0]) : n ? '選んだ枠：' + picked.length + '件' + (trialOn() || waits.length ? '' : '。続けてほかの日も選べます') + (waits.length ? '／空き待ち：' + waits.length + '件' : '') : (selDay ? '空いている時間を選んでください' : '日にちを選んでください');
+  $('barText').textContent = !state.open ? '受付開始までお待ちください' : moving && n ? '変更先：' + label(picked[0]) : n ? '選んだ枠：' + picked.length + '件' + (trialOn() || waits.length ? '' : '。続けてほかの日も選べます') + (waits.length ? '／キャンセル待ち：' + waits.length + '件' : '') : (selDay ? '空いている時間を選んでください' : '日にちを選んでください');
   $('formSec').hidden = !n || !!moving;
   $('pickCount').textContent = n ? '選んだ枠（' + n + '件）' : '';
   $('pickSummary').innerHTML = picked.slice().sort(byKey).concat(waits.slice().sort(byKey)).map(function(k){
-    return '<li><span>' + (waits.indexOf(k) >= 0 ? '空き待ち　' : '') + esc(when(k, trialOn())) + '</span><button type="button" class="btn sub small" data-unpick="' + k + '">外す</button></li>'; }).join('');
+    return '<li><span>' + (waits.indexOf(k) >= 0 ? 'キャンセル待ち　' : '') + esc(when(k, trialOn())) + (inRow(k, picked) && waits.indexOf(k) < 0 ? '<br><small class="note">2枠続けて</small>' : '') + '</span><button type="button" class="btn sub small" data-unpick="' + k + '">外す</button></li>'; }).join('');
   $('multiNote').textContent = trialOn() ? '初回体験は、1回分を選んでください。' : moving ? '' : '何日でも選べます。' + MONTH + '月分をまとめて選んで、1回で申し込めます。';
   renderCal();
   $('refBox').hidden = !$('fTrial').checked;
@@ -805,14 +820,15 @@ function renderMine(){
   var keys = Object.keys(state.b).filter(function(k){ return state.b[k].mine; }).sort(byKey);
   var wk = Object.keys(state.w).filter(myWait).sort(byKey);
   $('mySec').hidden = !keys.length && !wk.length;
+  $('myTitle').textContent = keys.length ? '予約が完了している日（' + keys.length + '件）' : 'キャンセル待ちの日';
   $('dueNote').textContent = '日の変更と取り消しは、' + dueText() + 'までご自分でできます。';
   $('myList').innerHTML = keys.map(function(k){
     var b = state.b[k];
-    return '<li><span class="num">' + esc(when(k, b.trial)) + (b.absent ? '　<b>お休み</b>' : '') + (b.fromWait ? '<br><b style="color:var(--ok);font-size:14px">空き待ちから確定しました</b>' : '') + '<br><small class="note">' + esc(namesOf(b)) + '</small></span>'
+    return '<li><span class="num">' + esc(when(k, b.trial)) + (b.absent ? '　<b>お休み</b>' : '') + (inRow(k, keys) ? '<br><small class="note">2枠続けて</small>' : '') + (b.fromWait ? '<br><b style="color:var(--ok);font-size:14px">キャンセル待ちから確定しました</b>' : '') + '<br><small class="note">' + esc(namesOf(b)) + '</small></span>'
       + (canChange(k) ? '<div class="acts"><button type="button" class="btn sub small" data-move="' + k + '">日を変える</button><button type="button" class="btn sub small" data-cancel="' + k + '">取り消す</button></div>'
         : '<small class="note" style="flex:0 1 7.5em">' + (passed(+k.split('-')[0]) ? '終了' : '期限を過ぎました。教室へご連絡ください') + '</small>') + '</li>';
   }).concat(wk.map(function(k){
-    return '<li><span class="num">' + esc(label(k)) + '<br><small class="note">空き待ち ' + (state.w[k].indexOf(myWait(k)) + 1) + '番目。空いたら自動で確定します</small></span><button type="button" class="btn sub small" data-unwait="' + k + '">やめる</button></li>';
+    return '<li><span class="num">' + esc(label(k)) + '<br><small class="note">キャンセル待ち ' + (state.w[k].indexOf(myWait(k)) + 1) + '番目。空いたら自動で確定します</small></span><button type="button" class="btn sub small" data-unwait="' + k + '">やめる</button></li>';
   })).join('');
 }
 function doMove(){
@@ -863,7 +879,14 @@ function sendVideo(){
   state.vq.push({id: ++state.vseq, name: name, grade: state.me ? state.me.grade : $('fGrade').value, at: 'たったいま', file: f ? f.name : '（動画なし）', text: text, mine: true, reply: ''});
   $('vText').value = ''; $('vFile').value = ''; save(); renderVideoMine(); renderCoach();
 }
-function renderParent(){ renderCal(); renderSlots(); renderBar(); renderMine(); renderGrow(); renderTicket(); renderVideoMine(); }
+function renderTabs(){
+  var on = Object.keys(FEATURES).filter(function(k){ return state.show[k]; });
+  Object.keys(FEATURES).forEach(function(k){ document.querySelector('#pnav [data-ptab=' + k + ']').hidden = !state.show[k]; });
+  $('pnav').hidden = !on.length;
+  var cur = document.querySelector('.ptab.on').id;
+  if (cur !== 'pBook' && !state.show[cur]) document.querySelector('#pnav [data-ptab=pBook]').click();
+}
+function renderParent(){ renderTabs(); renderCal(); renderSlots(); renderBar(); renderMine(); renderGrow(); renderTicket(); renderVideoMine(); }
 
 var ICON_OK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F7B4B" stroke-width="2.4" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 var ICON_NG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -881,6 +904,8 @@ function renderMore(){   // add or remove rows only, so names already typed stay
 function submit(){
   var name = $('fName').value.trim(), contact = $('fContact').value.trim(), grade = $('fGrade').value;
   if (!name || !contact){ $('formErr').textContent = '選手のお名前とInstagramのお名前を入れてください。'; return; }
+  var mail = $('fMail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ $('formErr').textContent = 'メールアドレスを確かめてください。予約完了のお知らせに使います。'; return; }
   var more = Array.prototype.map.call(document.querySelectorAll('#fMore .person'), function(x){ return {name: x.querySelector('[data-f=name]').value.trim(), grade: x.querySelector('[data-f=grade]').value, rel: x.querySelector('[data-f=rel]').value}; });
   var all = [name].concat(more.map(function(x){ return x.name; }));
   if (all.indexOf('') >= 0){ $('formErr').textContent = '参加する方全員のお名前を入れてください。'; return; }
@@ -903,23 +928,24 @@ function submit(){
     var room = seats(k).length - takenSeats(k).length, ok = bookParty(k, entry()); if (ok) okN++;
     html += ok
       ? '<div class="res ok">' + ICON_OK + '<p><b>確定しました</b><span class="num">' + esc(when(k, trial)) + '</span>' + (more.length ? '<br><small class="note">' + esc(namesOf(entry())) + '</small>' : '') + '</p></div>'
-      : '<div class="res ng">' + ICON_NG + '<p><b>' + (room ? '残り' + room + '人のため、' + all.length + '人では取れませんでした' : 'ひと足先に埋まりました') + '</b><span class="num">' + esc(label(k)) + '</span></p></div>';
+      : '<div class="res ng">' + ICON_NG + '<p><b>' + (room ? all.length + '人分の空きがありませんでした' : 'ひと足先に埋まりました') + '</b><span class="num">' + esc(label(k)) + '</span></p></div>';
   });
   waits.slice().sort(byKey).forEach(function(k){
     var who = entry();
     if (bookParty(k, who)){ html += '<div class="res ok">' + ICON_OK + '<p><b>空いていたので確定しました</b><span class="num">' + esc(label(k)) + '</span></p></div>'; return; }
     state.w[k] = (state.w[k] || []).concat(isGroupKey(k) ? people(who).map(function(x){ return {name:x.name, grade:x.grade, contact:contact, mine:true, trial:trial, ref:ref}; }) : [who]);
-    html += '<div class="res" style="background:var(--mine)"><p><b>空き待ちに入りました（' + state.w[k].length + '番目）</b><span class="num">' + esc(when(k, trial)) + '</span><br><small class="note">空いたら、順番に自動で確定します。</small></p></div>';
+    html += '<div class="res" style="background:var(--mine)"><p><b>キャンセル待ちに入りました（' + state.w[k].length + '番目）</b><span class="num">' + esc(when(k, trial)) + '</span><br><small class="note">空いたら順番に自動で確定し、メールでお知らせします。</small></p></div>';
   });
   var sibs = (state.me && state.me.name === name && state.me.sibs || []).slice();   // siblings stay on the account; friends do not
   more.forEach(function(x){ if (x.rel === 'sib' && !sibs.some(function(y){ return y.name === x.name; })) sibs.push({name:x.name, grade:x.grade}); });
   state.me = {name:name, grade:grade, contact:contact, sibs:sibs}; state.kid = 0;
   var grpN = want.concat(waits).filter(isGroupKey).length;
   if (!trial && grpN) html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">' + GROUP_NAME + 'は、1人1回' + yen(GROUP_FEE) + 'です</b><small class="note">回数券は使いません。お支払いは教室でお願いします。</small></p></div>';
-  if (!trial) [party].filter(function(){ return want.concat(waits).length > grpN; }).forEach(function(g){ var tk = tkOf(name, g); html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">' + (g ? '団体' : '個人') + 'の回数券は残り' + Math.max(0, tk.left) + '回です（予約中 ' + tk.rsv.length + '回）</b>' + (tkLine(tk) ? '<small class="note">' + tkLine(tk) + '</small>' : '') + '</p></div>'; });
-  else { html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">初回体験の料金は' + yen(TRIAL_PRICE) + '（税込）です</b><small class="note">お支払いは教室でお願いします。</small></p></div>'; all.forEach(function(x){ state.member[x] = false; }); }
+  if (!trial && state.show.pTicket) [party].filter(function(){ return want.concat(waits).length > grpN; }).forEach(function(g){ var tk = tkOf(name, g); html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">' + (g ? '団体' : '個人') + 'の回数券は残り' + Math.max(0, tk.left) + '回です（予約中 ' + tk.rsv.length + '回）</b>' + (tkLine(tk) ? '<small class="note">' + tkLine(tk) + '</small>' : '') + '</p></div>'; });
+  if (trial){ html += '<div class="res" style="background:#fff;border:1px solid var(--line)"><p><b class="num">初回体験の料金は' + yen(TRIAL_PRICE) + '（税込）です</b><small class="note">お支払いは教室でお願いします。</small></p></div>'; all.forEach(function(x){ state.member[x] = false; }); }
   picked = []; waits = []; $('fTrial').checked = false; $('fRef').value = ''; $('fCount').value = '1'; renderMore(); save();
-  if (want.length > 1) html = '<p style="margin-bottom:8px"><b class="num">' + want.length + '件のうち' + okN + '件が確定しました</b></p>' + html;
+  $('fMail').value = '';
+  if (want.length) html = '<p style="margin-bottom:8px"><b class="num" style="font-size:19px">' + (okN === want.length ? '予約が完了しました（' + okN + '件）' : okN ? want.length + '件のうち' + okN + '件の予約が完了しました' : '予約は取れませんでした') + '</b>' + (okN ? '<br><small class="note">この画面の上の「予約が完了している日」で、いつでも確かめられます。本番では、同じ内容をメールでもお送りします。</small>' : '') + '</p>' + html;
   $('resultBox').innerHTML = html; $('resultSec').hidden = false;
   renderParent(); renderCoach();
   $('resultSec').scrollIntoView({behavior:'smooth', block:'start'});
@@ -936,16 +962,16 @@ function cellHTML(key){
   var b = state.b[key];
   if (!b) return '空き';
   return (b.absent ? '<span class="tag-t">お休み</span><br>' : '') + (b.trial ? '<span class="tag-t">初回体験 ' + TRIAL_MIN + '分</span><br>' : '') + esc(b.name) + '<br><small class="note">' + esc(b.grade)
-    + (b.more || []).map(function(x){ return '</small><br>' + esc(x.name) + ' <small class="note">' + esc(x.grade); }).join('') + (b.more && b.more.length ? '・計' + people(b).length + '人' : '') + (b.ref ? '・ご紹介 ' + esc(b.ref) + ' さん' : '') + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・空き待ちから' : '') + '</small>'
-    + (state.w[key] ? '<span class="waitn num">空き待ち ' + state.w[key].length + '人</span><button type="button" class="btn sub small" style="padding:3px 8px" data-free="' + key + '">取り消して繰り上げ</button>' : '');
+    + (b.more || []).map(function(x){ return '</small><br>' + esc(x.name) + ' <small class="note">' + esc(x.grade); }).join('') + (b.more && b.more.length ? '・計' + people(b).length + '人' : '') + (b.ref ? '・ご紹介 ' + esc(b.ref) + ' さん' : '') + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・キャンセル待ちから' : '') + '</small>'
+    + (state.w[key] ? '<span class="waitn num">キャンセル待ち ' + state.w[key].length + '人</span><button type="button" class="btn sub small" style="padding:3px 8px" data-free="' + key + '">取り消して繰り上げ</button>' : '');
 }
 function groupHTML(slot){
   var w = (state.w[slot] || []).length;
   return '<b>' + GROUP_NAME + '　' + takenSeats(slot).length + '/' + GROUP_CAP + '人</b>' + takenSeats(slot).map(function(k){
     var b = state.b[k];
-    return '<span class="gseat">' + (b.trial ? '<span class="tag-t">初回体験</span>' : '') + esc(b.name) + ' <small class="note">' + esc(b.grade) + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・空き待ちから' : '') + '</small>'
+    return '<span class="gseat">' + (b.trial ? '<span class="tag-t">初回体験</span>' : '') + esc(b.name) + ' <small class="note">' + esc(b.grade) + (b.mine ? '・いまの申込み' : '') + (b.fromWait ? '・キャンセル待ちから' : '') + '</small>'
       + (w ? ' <button type="button" class="btn sub small" style="padding:3px 8px" data-free="' + k + '">取り消して繰り上げ</button>' : '') + '</span>';
-  }).join('') + (w ? '<span class="waitn num">空き待ち ' + w + '人</span>' : '');
+  }).join('') + (w ? '<span class="waitn num">キャンセル待ち ' + w + '人</span>' : '');
 }
 function renderSheet(flashKey){
   var h = '<thead><tr><th>日</th><th>コーチ</th><th>16:10より前</th>' + COMMON.map(function(t){ return '<th class="num">' + t + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -967,7 +993,7 @@ function renderSheet(flashKey){
     h += '</tr>';
   }
   $('sheet').innerHTML = h + '</tbody>';
-  $('evBox').innerHTML = state.ev.length ? '<div class="notice num"><b>空き待ちからの自動確定</b><br>' + state.ev.map(esc).join('<br>') + '</div>' : '';
+  $('evBox').innerHTML = state.ev.length ? '<div class="notice num"><b>キャンセル待ちからの自動確定</b><br>' + state.ev.map(esc).join('<br>') + '</div>' : '';
 }
 function bookedDays(){ var set = {}; Object.keys(state.b).forEach(function(k){ set[k.split('-')[0]] = 1; }); return Object.keys(set).map(Number).sort(function(a, b){ return a - b; }); }
 function renderRecSelectors(keepDay){
@@ -1207,6 +1233,7 @@ function renderSet(){
         + (ex.length ? '<button type="button" class="btn sub small" data-cut="' + d + '"' + (exUsed ? ' disabled' : '') + '>追加した' + slotsOf(d).length + '枠目をやめる' + (exUsed ? '（予約あり）' : '') + '</button>' : '') + '</div>' : '') + '</div>';
   }
   $('setList').innerHTML = h;
+  $('showSet').innerHTML = Object.keys(FEATURES).map(function(k){ return '<label><input type="checkbox" data-show="' + k + '"' + (state.show[k] ? ' checked' : '') + '>' + FEATURES[k] + '</label>'; }).join('');
   $('openAt').value = state.openAt; $('openState').value = state.open ? '1' : '0'; $('dueSel').value = state.due; $('vdSel').value = state.vdays;
 }
 function renderCoach(flashKey){ renderTiles(); renderSheet(flashKey); renderRecSelectors(true); renderVideoQueue(); renderTickets(); renderToday(); renderPost(); renderSet(); }
@@ -1268,12 +1295,14 @@ $('resetAll').onclick = function(){
 };
 $('cal').onclick = function(e){
   var b = e.target.closest('button[data-d]'); if (!b) return;
-  selDay = +b.dataset.d; renderParent();
+  selDay = +b.dataset.d; $('slotMsg').textContent = ''; renderParent();
   $('slotSec').scrollIntoView({behavior:'smooth', block:'nearest'});
 };
 $('slots').onclick = function(e){
   var b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
   var k = b.dataset.k, list = full(k) ? waits : picked, i = list.indexOf(k);
+  if (i < 0 && dayMine(selDay) + (moving || trialOn() ? 0 : dayPicks(selDay)) >= DAY_MAX){ $('barText').textContent = '同じ日は' + DAY_MAX + '枠までです'; $('slotMsg').textContent = '同じ日に取れるのは' + DAY_MAX + '枠までです。'; return; }
+  $('slotMsg').textContent = '';
   if (moving) picked = i >= 0 ? [] : [k];
   else if (trialOn()){ picked = []; waits = []; if (i < 0) (full(k) ? waits : picked).push(k); }
   else if (i >= 0) list.splice(i, 1); else list.push(k);
@@ -1299,6 +1328,7 @@ $('moveNote').onclick = function(e){ if (e.target.closest('#moveStop')){ moving 
 $('sheet').onclick = function(e){ var b = e.target.closest('button[data-free]'); if (!b || rushTimer) return; if (moving === b.dataset.free) moving = null; cancel(b.dataset.free); save(); renderParent(); renderCoach(b.dataset.free); };
 $('growHw').onchange = function(e){ var i = e.target.dataset.hw; if (i === undefined) return; state.rec[growWho()][+i].done = e.target.checked; save(); renderGrow(); renderHist(); };
 $('demoToday').onchange = function(){ state.today = +this.value; picked = []; waits = []; moving = null; save(); renderParent(); renderCoach(); };
+$('showSet').onchange = function(e){ var k = e.target.dataset.show; if (!k) return; state.show[k] = e.target.checked; save(); renderParent(); };
 $('dueSel').onchange = function(){ state.due = +this.value; save(); renderParent(); };
 $('vdSel').onchange = function(){ state.vdays = +this.value; save(); renderParent(); };
 $('absList').onchange = function(e){ var k = e.target.dataset.abs; if (!k || !state.b[k]) return; state.b[k].absent = e.target.checked; save(); renderCoach(); renderParent(); };

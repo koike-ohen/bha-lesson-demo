@@ -27,7 +27,7 @@ function renderWishPart() {
       : '<div class="notice"><b>ただいま教室で調整しています。</b><br>ご希望の受付は、' + esc(openText(pub.closeAt)) + ' に締め切りました。結果は、' + esc(newsText()) + '</div>';
   $('wishMine').hidden = !list.length || filling;
   if (!$('wishMine').hidden) {
-    $('wishMineTitle').textContent = '受け付けたご希望';
+    $('wishMineTitle').textContent = '仮のお申し込みの内容';
     $('wishMineList').innerHTML = list.map((x) => '<li class="card"><p><b>' + people2(x) + '</b><br>受けたい回数：<b class="num">' + x.want + '回</b></p><ol class="plain num">' + x.wishes.map((k, i) => '<li><span class="rank">第' + (i + 1) + '希望</span>' + esc(label(k)) + '</li>').join('') + '</ol>'
       + (ph === 'wish' ? '<div class="foot"><button type="button" class="btn sub small" data-wedit="' + esc(x.no) + '">直す</button><button type="button" class="btn sub small" data-wdrop="' + esc(x.no) + '" data-t="' + x.token + '">取り下げる</button></div>' : '') + '</li>').join('');
     $('wishAdd').hidden = ph !== 'wish';
@@ -118,7 +118,7 @@ async function sendWish(form) {
     store.set(STORE.pending, null);
     addToken(r.token); myWishes[r.token] = r.wishes; setPub(r.month);
     closeFill();
-    showResult('ご希望の受付', row('ok', form.no ? 'ご希望を直しました' : 'ご希望を受け付けました', form.name + ' さん　' + form.want + '回・第' + form.wishes.length + '希望まで', 'まだ決定ではありません。結果は、' + newsText() + (pub.mail ? '　控えのメールを ' + form.mail + ' に送ります。違っているときは、「直す」から直してください。' : '')));
+    showResult('ご希望の受付', row('wt', form.no ? '仮のお申し込みを直しました（まだ確定ではありません）' : '仮のお申し込みが完了しました（まだ確定ではありません）', form.name + ' さん　' + form.want + '回・第' + form.wishes.length + '希望まで', '日程は、' + newsText() + (pub.mail ? '　控えのメールを ' + form.mail + ' に送ります。違っているときは、「直す」から直してください。' : '')));
   } catch (e) {
     if (e.known) { store.set(STORE.pending, null); showResult('ご希望の受付', row('ng', form.no ? '直せませんでした' : 'まだ受け付けていません', e.message)); refresh(); }
     else showResult('ご希望の受付', row('ng', 'まだ結果を受け取れていません', e.message) + '<button type="button" class="btn" id="again" style="width:100%;margin-top:10px">もう一度送る</button>');

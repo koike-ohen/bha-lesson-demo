@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>コーチの画面｜Baseball Hero Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="head"><div class="c-wrap" style="padding-bottom:0">
+    <small>BASEBALL HERO ACADEMY</small>
+    <h1 id="title">コーチの画面</h1>
+  </div></div>
+  <div class="c-wrap">
+    <p class="note" id="loadMsg" role="status" style="margin-top:16px">予約表を読み込んでいます。</p>
+    <div id="body" hidden>
+      <div class="panel status">
+        <p><b id="stText"></b><br><small class="note" id="stNote"></small></p>
+        <button type="button" class="btn sub" id="stopBtn"></button>
+      </div>
+      <p class="note err" id="err" role="alert"></p>
+      <div id="alerts"></div>
+      <div class="tiles" id="tilesBook">
+        <div class="tile"><small>個人の枠</small><b class="num" id="tTotal"></b></div>
+        <div class="tile"><small>予約済み</small><b class="num" id="tBooked"></b></div>
+        <div class="tile"><small>空き</small><b class="num" id="tLeft"></b></div>
+        <div class="tile"><small>キャンセル待ち</small><b class="num" id="tWait"></b></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="tPlan" id="planTab" aria-selected="false" hidden>希望を見て決める</button>
+        <button type="button" role="tab" data-tab="tSheet" aria-selected="true">予約表</button>
+        <button type="button" role="tab" data-tab="tToday" aria-selected="false">今日の連絡</button>
+        <button type="button" role="tab" data-tab="tPost" aria-selected="false">空き枠のお知らせ</button>
+        <button type="button" role="tab" data-tab="tSet" aria-selected="false">受付と枠の設定</button>
+      </div>
+
+      <section class="tab" id="tPlan">
+        <div class="panel status" style="margin-top:0">
+          <p><b id="aState"></b><br><small class="note" id="aNote"></small></p>
+          <button type="button" class="btn" id="fixBtn" hidden>決定してお知らせする</button>
+        </div>
+        <div class="tiles" id="aTiles"></div>
+        <div id="aTold"></div>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-aside="aDays">日にちから見る</button>
+          <button type="button" role="tab" data-aside="aPeople">人から見る・優先</button>
+        </div>
+        <div id="aDays">
+          <p class="note" id="aDaysNote"></p>
+          <div class="scroll" style="margin-top:8px"><table id="aSheet"></table></div>
+        </div>
+        <div id="aPeople" hidden>
+          <div class="panel" style="margin-top:0">
+            <div class="field" style="margin-top:0"><label for="prioSlots">優先の方に、先に決める枠の数</label><select id="prioSlots"></select></div>
+            <p class="note" id="prioText" style="margin-top:8px"></p>
+            <p class="note">優先のことは、保護者の画面とメールには出ません。</p>
+          </div>
+          <p class="note" id="aPeopleNote" style="margin-top:12px"></p>
+          <div class="pp" id="aList"></div>
+        </div>
+        <div class="foot">
+          <button type="button" class="btn sub small" id="wishNew">希望を手で足す</button>
+          <button type="button" class="btn sub small" id="remakeBtn" hidden>下書きを作り直す</button>
+        </div>
+        <details class="note" style="margin-top:16px"><summary>下書きの作り方</summary>
+          <ol style="margin:6px 0 0;padding-left:1.4em">
+            <li>優先の印が付いた方に、出していただいた希望の中から、先に上の枠数まで入れます。</li>
+            <li>残りの枠は、申し込みの早い順に入れます。保護者が希望を直しても、順番は変わりません（取り下げて出し直すと、あとになります）。</li>
+            <li>早い方から1人1回分ずつ、残っている中でいちばん上の希望に入れます。全員にひと回りしたら、また早い方から2回目の分を入れ、入れられる枠がなくなるまで続けます。</li>
+          </ol>
+        </details>
+      </section>
+
+      <section class="tab on" id="tSheet">
+        <p class="notice" id="sheetNote" hidden>決定すると、決まった予約がこの表に入ります。いま見えているのは、手で入れた予約と中学生硬式グループだけです。</p>
+        <p class="note">「空き」を押すと、手で予約を入れられます。お名前を押すと、連絡先を見たり、取り消したりできます。</p>
+        <div class="scroll" style="margin-top:8px"><table id="sheet"></table></div>
+      </section>
+
+      <section class="tab" id="tToday">
+        <p class="note">その日の予約を、コーチとスタッフへ送る文章にします。</p>
+        <div class="field"><label for="day">日にち</label><select id="day"></select></div>
+        <div class="field"><label for="dayText">連絡文</label><textarea class="post" id="dayText" readonly style="height:220px"></textarea></div>
+        <p style="margin-top:10px"><button class="btn" type="button" data-copy="dayText">文章をコピー</button> <span class="note" role="status"></span></p>
+        <h3 style="font-size:17px;margin-top:22px">保護者への当日の朝のお知らせ</h3>
+        <p class="note">レッスン当日の朝に送る文章です。送る方を選んでコピーしてください。</p>
+        <div class="field"><label for="who">送る相手</label><select id="who"></select></div>
+        <div class="field"><label for="whoText">お知らせ文</label><textarea class="post" id="whoText" readonly style="height:210px"></textarea></div>
+        <p style="margin-top:10px"><button class="btn" type="button" data-copy="whoText">文章をコピー</button> <span class="note" role="status"></span></p>
+      </section>
+
+      <section class="tab" id="tPost">
+        <p class="notice" id="postWait" hidden></p>
+        <div id="postBox">
+          <p class="note">いま空いている枠から、Instagramに載せる文章を作ります。空きが変わると、文章も変わります。載せる直前にコピーしてください。</p>
+          <div class="field"><label for="postText">投稿文</label><textarea class="post" id="postText" readonly></textarea></div>
+          <p style="margin-top:10px"><button class="btn" type="button" data-copy="postText">文章をコピー</button> <span class="note" role="status"></span></p>
+          <div id="postLink">
+            <div class="field"><label for="postUrl">予約ページのURL</label><input id="postUrl" readonly></div>
+            <p style="margin-top:10px"><button class="btn sub" type="button" data-copy="postUrl">URLをコピー</button> <span class="note" role="status"></span></p>
+            <p class="note" style="margin-top:8px">Instagramの投稿の文章にURLを書いても、押して開くことはできません。ストーリーズはリンクスタンプに、投稿はプロフィールのリンクに、このURLを入れてください。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="tSet">
+        <div class="panel" id="openAtBox" style="margin:0 0 14px">
+          <h3 style="font-size:17px">受付を始める日時</h3>
+          <p class="note">この時刻になると、自動で受付が始まります。それまでは、保護者には予定表と開始の日時だけが見えます。</p>
+          <div class="field"><label for="openAt">日時</label><input id="openAt" type="datetime-local"></div>
+          <p style="margin-top:10px"><button class="btn" type="button" data-time="openAt">この日時にする</button> <span class="note" role="status"></span></p>
+        </div>
+        <div class="panel" id="closeAtBox" style="margin:0 0 14px" hidden>
+          <h3 style="font-size:17px">希望の締め切り</h3>
+          <p class="note">この時刻になると、自動で受付が終わり、下書きができます。あとから延ばすこともできます。</p>
+          <div class="field"><label for="closeAt">日時</label><input id="closeAt" type="datetime-local"></div>
+          <p style="margin-top:10px"><button class="btn" type="button" data-time="closeAt">この日時にする</button> <span class="note" role="status"></span></p>
+        </div>
+        <div class="panel" id="restAt2Box" style="margin:0 0 14px" hidden>
+          <h3 style="font-size:17px">空いた枠の受付を始める日時</h3>
+          <p class="note">決定したあとに空いている枠を、この時刻から先着順で受け付けます。</p>
+          <div class="field"><label for="restAt2">日時</label><input id="restAt2" type="datetime-local"></div>
+          <p style="margin-top:10px"><button class="btn" type="button" data-time="restAt2">この日時にする</button> <span class="note" role="status"></span></p>
+        </div>
+        <p class="note">その日のコーチと時刻表を選ぶと、保護者の画面に反映されます。予約が入っている日は変えられません。枠は、予約が入っている日でも後ろに足せます。</p>
+        <div id="setList" style="margin-top:8px"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="assign.js"></script>
+<script src="adjust.js"></script>
+<script src="coach.js"></script>
+</body>
+</html>

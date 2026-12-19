@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Baseball Hero Academy レッスン予約</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="head"><div class="p-wrap" style="padding:0">
+    <small>BASEBALL HERO ACADEMY</small>
+    <h1 id="title">レッスンのご予約</h1>
+  </div></div>
+
+  <div class="p-wrap">
+    <section class="sec" id="loadSec"><p class="note" id="loadMsg" role="status">予定表を読み込んでいます。</p></section>
+
+    <section class="sec" id="outcome" hidden>
+      <h2>ご希望の結果</h2>
+      <div id="outcomeBox"></div>
+    </section>
+
+    <section class="sec" id="mySec" hidden>
+      <h2 id="myTitle">予約が完了している日</h2>
+      <p class="note" id="dueNote"></p>
+      <p class="note err" id="myErr" role="alert"></p>
+      <ul class="mylist" id="myList"></ul>
+    </section>
+
+    <section class="sec" id="resultSec" hidden>
+      <h2 id="resultTitle">お申し込みの結果</h2>
+      <div id="resultBox" role="status"></div>
+    </section>
+
+    <div class="tabs sides" id="sides" role="tablist" hidden>
+      <button type="button" role="tab" data-side="solo" aria-selected="true">個人・兄弟</button>
+      <button type="button" role="tab" data-side="group" aria-selected="false">中学生硬式グループ</button>
+    </div>
+
+    <div id="wishArea" hidden>
+      <section class="sec">
+        <div id="wishNotice"></div>
+        <p class="note" id="trialLater" style="margin-top:6px">初回体験レッスンは、日程の決定後に空いている枠から受け付けます。お急ぎの方は、教室へご連絡ください。</p>
+      </section>
+      <section class="sec" id="wishMine" hidden>
+        <h2 id="wishMineTitle"></h2>
+        <ul class="wl" id="wishMineList"></ul>
+        <p style="margin-top:12px"><button type="button" class="btn sub small" id="wishAdd">ほかのお子さんの希望を出す</button></p>
+      </section>
+      <div id="wishForm" hidden>
+        <section class="sec" data-fill>
+          <div id="wishEditNote"></div>
+          <h2 id="wWantTitle"></h2>
+          <div class="wants" id="wWants"></div>
+        </section>
+        <section class="sec">
+          <h2 id="wCalTitle"></h2>
+          <p class="note" data-fill style="margin-bottom:8px">行きたい順に、第8希望まで選べます。受けたい回数より多めに選ぶと、決まりやすくなります。</p>
+          <div class="cal" id="wCal"></div>
+        </section>
+        <section class="sec" id="wSlotSec" hidden>
+          <h2 id="wSlotTitle"></h2>
+          <p class="note err" id="wSlotMsg" role="alert"></p>
+          <div class="slots" id="wSlots"></div>
+        </section>
+        <section class="sec" data-fill>
+          <h2>3. 希望の順番</h2>
+          <p class="note" id="wOrderNote"></p>
+          <ol class="wl" id="wOrder"></ol>
+        </section>
+        <section class="sec" data-fill>
+          <h2>4. お名前と連絡先</h2>
+          <form class="panel" id="wPeople" novalidate>
+            <div class="field" style="margin-top:0"><label for="wName">選手のお名前</label><input id="wName" maxlength="30" autocomplete="off" placeholder="例）野球 太郎"></div>
+            <div class="field"><label for="wGrade">学年</label><select id="wGrade"></select></div>
+            <div class="field"><label for="wCount">参加人数</label><select id="wCount"></select></div>
+            <div id="wMore"></div>
+            <div class="field"><label for="wContact">Instagramのお名前（任意・DMでのご連絡用）</label><input id="wContact" maxlength="60" autocomplete="off" autocapitalize="off" placeholder="例）@yakyu_mama"></div>
+            <div class="field"><label for="wMail">メールアドレス</label><input id="wMail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="例）yakyu@example.com"></div>
+            <div class="trap" aria-hidden="true"><label for="wWeb">この欄には何も入れないでください</label><input id="wWeb" tabindex="-1" autocomplete="off"></div>
+            <p class="note" style="margin-top:10px">入れていただいたお名前とご連絡先は、レッスンの予約とご連絡だけに使います。見られるのは、教室のコーチとスタッフ、この仕組みの担当者だけです。</p>
+            <p class="note err" id="wErr" role="alert"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <div id="bookArea" hidden>
+      <section class="sec">
+        <div id="trialNote"></div>
+        <div id="openNote"></div>
+        <div id="moveNote"></div>
+        <h2>1. 日にちを選ぶ</h2>
+        <p class="note" id="multiNote" style="margin-bottom:8px"></p>
+        <div class="cal" id="cal"></div>
+        <p class="legend" id="legend"></p>
+      </section>
+      <section class="sec" id="slotSec" hidden>
+        <h2 id="slotTitle">2. 時間を選ぶ</h2>
+        <p class="note" id="slotHelp"></p>
+        <p class="note err" id="slotMsg" role="alert"></p>
+        <div class="slots" id="slots"></div>
+      </section>
+      <section class="sec" id="formSec" hidden>
+        <h2>3. お申し込み</h2>
+        <form class="panel" id="form" novalidate>
+          <b id="pickCount"></b>
+          <ul class="picks num" id="pickSummary"></ul>
+          <div class="field"><label for="fName">選手のお名前</label><input id="fName" maxlength="30" autocomplete="off" placeholder="例）野球 太郎"></div>
+          <div class="field"><label for="fGrade">学年</label><select id="fGrade"></select></div>
+          <div class="field"><label for="fCount">参加人数</label><select id="fCount"></select></div>
+          <div id="fMore"></div>
+          <p class="note" id="partyNote" hidden>ご一緒に受けるレッスンは、団体の回数券を1回分使います。</p>
+          <div class="field"><label for="fContact">Instagramのお名前（任意・DMでのご連絡用）</label><input id="fContact" maxlength="60" autocomplete="off" autocapitalize="off" placeholder="例）@yakyu_mama"></div>
+          <div class="field"><label for="fMail">メールアドレス</label><input id="fMail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="例）yakyu@example.com"></div>
+          <div class="trap" aria-hidden="true"><label for="fWeb">この欄には何も入れないでください</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
+          <label class="check"><input type="checkbox" id="fTrial"><span><b>初回体験レッスン（60分・3,000円税込）</b><br><small class="note">はじめての方はチェックを入れてください。枠は通常のレッスンと同じです。</small></span></label>
+          <div class="field" id="refBox" hidden><label for="fRef">ご紹介者のお名前（任意）</label><input id="fRef" maxlength="30" autocomplete="off" placeholder="例）野球 太郎"></div>
+          <p class="note" style="margin-top:10px">入れていただいたお名前とご連絡先は、レッスンの予約とご連絡だけに使います。見られるのは、教室のコーチとスタッフ、この仕組みの担当者だけです。</p>
+          <p class="note err" id="formErr" role="alert"></p>
+          <button class="btn" type="submit" id="submitBtn" style="width:100%;margin-top:12px">この内容で申し込む</button>
+        </form>
+      </section>
+    </div>
+  </div>
+  <div class="bar" id="pbar" hidden><div class="bar-in">
+    <p id="barText" aria-live="polite"></p>
+    <button class="btn" type="button" id="barBtn" disabled>申し込みへ</button>
+  </div></div>
+</main>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="wish.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

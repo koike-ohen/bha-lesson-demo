@@ -53,11 +53,14 @@ function setMonth(month) {
 }
 const dow = (d) => DOW[(cal.first + Number(d) - 1) % 7];
 const parts = (key) => key.split('-').map(Number);
-const byKey = (a, b) => { const x = parts(a), y = parts(b); return x[0] - y[0] || x[1] - y[1]; };
+/** Places in a day's list in clock order, without the empty ones. A key like "10-5" holds the place, which never moves; people see the order. */
+const orderOf = (times) => times.map((_, i) => i).filter((i) => times[i]).sort((a, b) => (times[a] < times[b] ? -1 : 1));
+const noOf = (key) => { const [d, s] = parts(key); return orderOf(timesOf(d)).indexOf(s - 1) + 1; };   // timesOf: app.js and coach.js
+const byKey = (a, b) => parts(a)[0] - parts(b)[0] || noOf(a) - noOf(b);
 const trialTime = (t) => { const a = t.split('〜')[0], p = a.split(':').map(Number); return a + '〜' + (p[0] + 1) + ':' + String(p[1]).padStart(2, '0'); };
 function labelOf(key, time, trial) {
-  const [d, s] = parts(key), group = time === GROUP_AT;
-  return cal.m + '/' + d + '（' + dow(d) + '）' + CIRCLED[s] + ' ' + (trial && !group ? trialTime(time) : time) + (group ? ' ' + GROUP_NAME : '') + (trial ? '　初回体験' : '');
+  const d = parts(key)[0], group = time === GROUP_AT;
+  return cal.m + '/' + d + '（' + dow(d) + '）' + CIRCLED[noOf(key)] + ' ' + (trial && !group ? trialTime(time) : time) + (group ? ' ' + GROUP_NAME : '') + (trial ? '　初回体験' : '');
 }
 function openText(ms) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms).map((x) => [x.type, x.value]));

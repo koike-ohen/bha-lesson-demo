@@ -1,13 +1,12 @@
 /* コーチの画面。URLの # の後ろにある鍵で開く（# の後ろはサーバーの記録に残らない）。 */
 const COMMON = ['16:10〜17:20', '17:25〜18:35', '18:40〜19:50', '19:55〜21:05'];
-const TYPE_NAMES = { wk: '平日 16:10〜21:05', sp: '冬休み 13:40〜19:50', sat: '土曜 12:40〜21:05', sun: '日曜 14:55〜18:35' };
 const REFRESH_MS = 60000;
 const KEY = location.hash.slice(1);
 
 let view = null, busy = false, bookKey = '', rid = '';
 
 /* ---------- reading ---------- */
-const slotsOf = (d) => view.days[d].slots;
+const slotsOf = (d) => view.days[d].slots, timesOf = slotsOf;
 const timeOf = (key) => { const [d, s] = parts(key); return slotsOf(d)[s - 1]; };
 const isGroup = (key) => timeOf(key) === GROUP_AT;
 const at = (key, st) => view.books.filter((b) => b.day + '-' + b.slot === key && b.st === st);
@@ -15,7 +14,7 @@ const seated = (key) => at(key, '確定').reduce((n, b) => n + b.count, 0);
 const roomFor = (key, count) => (isGroup(key) ? 5 - seated(key) >= count : !at(key, '確定').length);
 const people = (b) => b.name + '（' + b.grade + '）' + (b.more ? '、' + b.more : '');
 const days = () => Object.keys(view.days).map(Number);
-const keysOf = (d) => slotsOf(d).map((_, i) => d + '-' + (i + 1));
+const keysOf = (d) => orderOf(slotsOf(d)).map((i) => d + '-' + (i + 1));
 
 /** Runs one change on the server and redraws from its answer. */
 async function act(fn, ...args) {
@@ -68,15 +67,15 @@ function renderToday() {
   $('day').innerHTML = open.map((x) => '<option value="' + x + '"' + (x === d ? ' selected' : '') + '>' + cal.m + '月' + x + '日（' + dow(x) + '）' + COACH[view.days[x].coach] + '</option>').join('');
   let n = 0, free = 0;
   const lines = keysOf(d).map((k) => {
-    const ok = at(k, '確定'), t = timeOf(k), mark = CIRCLED[parts(k)[1]] + ' ';
+    const ok = at(k, '確定'), t = timeOf(k), mark = CIRCLED[noOf(k)] + ' ';
     const who = (b) => people(b) + (b.trial ? '【初回体験】' : '') + (b.ref ? 'ご紹介：' + b.ref + ' さん' : '');
     if (isGroup(k)) return mark + t + '　' + GROUP_NAME + '（' + seated(k) + '/5人）' + ok.map((b) => '\n　　' + who(b)).join('');
     if (ok.length) n++; else free++;
     return mark + (ok[0] && ok[0].trial ? trialTime(t) : t) + '　' + (ok[0] ? who(ok[0]) : '空き');
   });
   $('dayText').value = '【' + cal.m + '/' + d + '（' + dow(d) + '）' + COACH[view.days[d].coach] + 'コーチ 本日のご予約】\n\n' + lines.join('\n') + '\n\n個人の予約 ' + n + '件／空き ' + free + '件';
-  const list = view.books.filter((b) => b.st === '確定' && b.day === d).sort((a, b) => a.slot - b.slot), keep = $('who').value;
-  $('who').innerHTML = list.map((b) => '<option value="' + esc(b.no) + '"' + (b.no === keep ? ' selected' : '') + '>' + CIRCLED[b.slot] + ' ' + esc(b.name) + (b.contact ? '（' + esc(b.contact) + '）' : '') + '</option>').join('') || '<option value="">この日の予約はありません</option>';
+  const list = view.books.filter((b) => b.st === '確定' && b.day === d).sort((a, b) => noOf(a.day + '-' + a.slot) - noOf(b.day + '-' + b.slot)), keep = $('who').value;
+  $('who').innerHTML = list.map((b) => '<option value="' + esc(b.no) + '"' + (b.no === keep ? ' selected' : '') + '>' + CIRCLED[noOf(b.day + '-' + b.slot)] + ' ' + esc(b.name) + (b.contact ? '（' + esc(b.contact) + '）' : '') + '</option>').join('') || '<option value="">この日の予約はありません</option>';
   renderWho();
 }
 function renderWho() {
@@ -102,15 +101,7 @@ function renderPost() {
 function renderSet() {
   const times = [['openAt', view.set.openAt, true], ['closeAt', W() && W().closeAt, undecided()], ['restAt2', W() && W().restAt, view.phase === 'after']];
   times.forEach(([id, ms, on]) => { $(id + 'Box').hidden = !on; if (on && ms && document.activeElement !== $(id)) $(id).value = inputTime(ms); });
-  $('setList').innerHTML = days().map((d) => {
-    const day = view.days[d], used = view.books.filter((b) => b.day === d), i = COMMON.indexOf(day.slots[day.slots.length - 1]), next = i < 0 ? '' : COMMON[i + 1], n = day.slots.length;
-    const opts = (list, now) => Object.entries(list).map(([k, v]) => '<option value="' + k + '"' + (k === now ? ' selected' : '') + '>' + v + '</option>').join('');
-    const lastUsed = used.some((b) => b.slot === n);
-    return '<div class="setrow"><span class="num">' + cal.m + '/' + d + '（' + dow(d) + '）</span><select data-set="coach" data-d="' + d + '" aria-label="' + d + '日のコーチ"' + (used.length ? ' disabled' : '') + '>' + opts(COACH, day.coach) + '</select>'
-      + '<select data-set="type" data-d="' + d + '" aria-label="' + d + '日の時刻表"' + (used.length || day.coach === 'off' ? ' disabled' : '') + '>' + opts(TYPE_NAMES, day.type) + '</select>'
-      + (next || day.extra.length ? '<div class="addslot">' + (next ? '<button type="button" class="btn sub small" data-add="' + d + '">＋' + (n + 1) + '枠目を追加（' + next + '）</button>' : '')
-        + (day.extra.length ? '<button type="button" class="btn sub small" data-cut="' + d + '"' + (lastUsed ? ' disabled' : '') + '>追加した' + n + '枠目をやめる' + (lastUsed ? '（予約あり）' : '') + '</button>' : '') + '</div>' : '') + '</div>';
-  }).join('');
+  renderDayList();
 }
 
 /* ---------- dialogs ---------- */
@@ -146,7 +137,7 @@ async function saveNew() {
 /* ---------- events ---------- */
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button');
-  if (!b || b.disabled || (view && adjustClick(b))) return;
+  if (!b || b.disabled || (view && (adjustClick(b) || daysClick(b)))) return;
   const t = b.dataset;
   if (t.tab) { showTab(t.tab); if (t.tab === 'tPost') refresh(); }
   else if (t.open) openBook(t.open);
@@ -156,8 +147,6 @@ document.addEventListener('click', async (ev) => {
   else if (t.link) copyText(view.set.pageUrl + '#' + view.books.find((x) => x.no === t.link).token, b.nextElementSibling);
   else if (t.promote) { if (await act('adminPromote', t.promote)) $('dlg').close(); }
   else if (t.cancel) { if (pressTwice(b, '本当に取り消す') && await act('adminCancel', t.cancel)) $('dlg').close(); }
-  else if (t.add) act('adminDay', t.add, { add: 1 });
-  else if (t.cut) act('adminDay', t.cut, { cut: 1 });
   else if (b.id === 'stopBtn') {
     const stopped = !view.set.stopped;
     if (pressTwice(b, stopped ? '本当に止める' : '本当に再開する')) { delete t.sure; b.classList.remove('sure'); b.textContent = '送っています'; act('adminSet', { stopped }); }
@@ -181,7 +170,7 @@ document.addEventListener('change', (ev) => {
   if (t.id === 'day') renderToday();
   else if (t.id === 'who') renderWho();
   else if (t.id === 'nCount') renderMore($('nMore'), Number(t.value) - 1);
-  else if (t.dataset.set) { const day = view.days[t.dataset.d]; act('adminDay', t.dataset.d, { coach: day.coach, type: day.type, [t.dataset.set]: t.value }); }
+  else if (t.dataset.coach) pickCoach(Number(t.dataset.coach), t.value);
 });
 document.addEventListener('submit', (ev) => { ev.preventDefault(); if (ev.target.id === 'aForm') saveWish(); else saveNew(); });
 window.addEventListener('hashchange', () => location.reload());

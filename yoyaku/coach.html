@@ -131,8 +131,13 @@
           <div class="field"><label for="restAt2">日時</label><input id="restAt2" type="datetime-local"></div>
           <p style="margin-top:10px"><button class="btn" type="button" data-time="restAt2">この日時にする</button> <span class="note" role="status"></span></p>
         </div>
-        <p class="note">その日のコーチと時刻表を選ぶと、保護者の画面に反映されます。予約が入っている日は変えられません。枠は、予約が入っている日でも後ろに足せます。</p>
-        <div id="setList" style="margin-top:8px"></div>
+        <div class="panel" style="margin:0">
+          <h3 style="font-size:17px">日程と枠</h3>
+          <p class="note">時間を押すと、その枠を「入れる・外す」が切り替わります。押しただけでは変わりません。最後に「変更を確かめる」から更新してください。</p>
+          <p class="note" id="setMsg" role="status"></p>
+          <div id="setList" style="margin-top:8px"></div>
+        </div>
+        <div id="setBar"></div>
       </section>
     </div>
   </div>
@@ -144,6 +149,7 @@
 <script src="common.js"></script>
 <script src="assign.js"></script>
 <script src="adjust.js"></script>
+<script src="days.js"></script>
 <script src="coach.js"></script>
 </body>
 </html>

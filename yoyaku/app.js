@@ -32,7 +32,8 @@ function takeHash() {
 
 /* ---------- reading the month ---------- */
 const dayOf = (d) => pub.days.find((x) => x.d === d);
-const slotOf = (key) => { const [d, s] = parts(key), day = dayOf(d); return day && day.slots[s - 1]; };
+const timesOf = (d) => (dayOf(d) ? dayOf(d).slots.map((s) => s.t) : []);
+const slotOf = (key) => { const [d, s] = parts(key), slot = dayOf(d)?.slots[s - 1]; return slot && slot.t ? slot : undefined; };
 const label = (key, trial) => { const s = slotOf(key); return s ? labelOf(key, s.t, trial) : ''; };
 const clock = () => Date.now() + offset;
 const isOpen = () => !pub.stopped && clock() >= pub.openAt;
@@ -45,7 +46,7 @@ const passed = (d) => d <= pub.today;
 const allMine = () => Object.entries(mine).flatMap(([t, list]) => list.map((b) => ({ ...b, token: t }))).sort((a, b) => byKey(a.key, b.key));
 const mineAt = (key) => allMine().find((b) => b.key === key);
 const trialOn = () => $('fTrial').checked && !moving;
-const inRow = (k, list) => { const [d, s] = parts(k); return !slotOf(k)?.g && list.some((x) => { const [e, n] = parts(x); return d === e && Math.abs(s - n) === 1 && !slotOf(x)?.g; }); };
+const inRow = (k, list) => !slotOf(k)?.g && list.some((x) => parts(x)[0] === parts(k)[0] && Math.abs(noOf(x) - noOf(k)) === 1 && !slotOf(x)?.g);
 const dueText = () => (pub.due === 0 ? '当日' : pub.due === 1 ? '前日' : pub.due + '日前');
 
 function setPub(m) {
@@ -78,7 +79,7 @@ function render() {
 function renderCal() {
   let h = Array.from(DOW, (w, i) => '<div class="dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>').join('') + '<div class="blank"></div>'.repeat(cal.first);
   pub.days.forEach((day) => {
-    const d = day.d, coach = COACH[day.coach], list = groupOnly() ? day.slots.filter((s) => s.g) : day.slots;
+    const d = day.d, coach = COACH[day.coach], list = day.slots.filter((s) => s.t && (s.g || !groupOnly()));
     if (groupOnly() && !list.length && day.coach !== 'off') { h += '<div class="day off"><span class="d num">' + d + '</span></div>'; return; }
     if (day.coach === 'off') { h += '<div class="day off"><span class="d num">' + d + '</span><i class="chip c-off">休み</i></div>'; return; }
     const free = list.some((s) => !s.full), np = picked.concat(waits).filter((k) => parts(k)[0] === d).length, st = passed(d) ? '終了' : free ? '空き' : '満';
@@ -96,8 +97,8 @@ function renderSlots(open) {
   if ($('slotSec').hidden) return;
   $('slotTitle').textContent = '2. 時間を選ぶ　' + cal.m + '月' + selDay + '日（' + dow(selDay) + '）' + COACH[day.coach] + 'コーチ';
   $('slotHelp').textContent = !open ? '' : moving ? '変更先の時間を選んでください。' : '空いている枠を押すと選べます。続けてほかの日も選べます。同じ日は' + pub.dayMax + '枠までで、となりの時間も選ぶと2枠続けて受けられます。「満」の枠を押すと、キャンセル待ちに入れます。';
-  $('slots').innerHTML = day.slots.map((s, i) => {
-    const key = selDay + '-' + (i + 1), own = mineAt(key), open = slotOpen(s);
+  $('slots').innerHTML = orderOf(timesOf(selDay)).map((i, n) => {
+    const s = day.slots[i], key = selDay + '-' + (i + 1), own = mineAt(key), open = slotOpen(s);
     if (groupOnly() && !s.g) return '';
     let cls = '', st = '空き', off = true;
     if (own) { cls = own.wait ? ' wait' : ' mine'; st = own.wait ? 'キャンセル待ち中' : 'ご予約済み'; }
@@ -111,7 +112,7 @@ function renderSlots(open) {
       else if (s.full) { cls = ' taken'; st = '満・キャンセル待ちする'; }
       else if (picked.includes(key)) { cls = ' picked'; st = '選択中'; }
     }
-    return '<button type="button" class="slot' + cls + '" data-k="' + key + '"' + (off ? ' disabled' : '') + '><span class="no num">' + (i + 1) + '</span><span class="t num">' + s.t
+    return '<button type="button" class="slot' + cls + '" data-k="' + key + '"' + (off ? ' disabled' : '') + '><span class="no num">' + (n + 1) + '</span><span class="t num">' + s.t
       + (s.g ? '<br><small>' + GROUP_NAME + '（中学生対象・定員5人・1回3,000円）</small>' : '') + '</span><span class="st">' + st + '</span></button>';
   }).join('');
 }

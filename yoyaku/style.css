@@ -191,9 +191,15 @@ button.cell:hover{text-decoration:underline}button.cell.free{color:var(--ok);fon
 dialog{border:2px solid var(--ink);border-radius:8px;padding:16px;width:min(480px,calc(100vw - 24px));max-height:90vh;overflow:auto}
 dialog::backdrop{background:rgba(11,31,75,.55)}
 dialog h3{font-size:18px;margin-bottom:6px}.dl{margin:8px 0;font-size:15px;overflow-wrap:anywhere}.dl div{padding:5px 0;border-bottom:1px solid var(--line)}.dl small{color:var(--mute);display:block}
-.setrow{display:grid;grid-template-columns:86px 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.setrow select{border:1px solid #AEB6C4;border-radius:6px;padding:8px;background:#fff;width:100%;min-width:0}.setrow select:disabled{background:#EEF1F6;color:var(--mute)}
-.setrow .addslot{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}
+.setrow{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,150px) 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.setrow select{border:1px solid #AEB6C4;border-radius:6px;padding:8px;min-height:44px;background:#fff;width:100%;min-width:0}.setrow select:disabled{background:#EEF1F6;color:var(--mute)}
+.setrow.edited{background:#FFF8E5;box-shadow:-6px 0 0 #FFF8E5,6px 0 0 #FFF8E5}.setrow .tag{justify-self:start}
+.times{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px}
+.tm{background:#fff;border:1px dashed #8A93A3;border-radius:6px;min-height:44px;padding:6px 4px;font-size:14px;line-height:1.3;color:var(--mute)}
+.tm[aria-pressed="true"]{background:var(--ink);border:1px solid var(--ink);color:#fff;font-weight:700}.tm.moved{outline:3px solid #E0A100;outline-offset:1px}
+.tm small{display:block;font-weight:400}.tm:disabled{cursor:default}.tm:disabled[aria-pressed="false"]{background:#EEF1F6}.tm:disabled[aria-pressed="true"]{opacity:.75}
+#setBar .notice{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(680px,calc(100% - 20px));margin:0;box-shadow:0 6px 24px rgba(10,20,50,.35)}
+#tSet:has(#setBar .notice){padding-bottom:170px}
 @media (prefers-reduced-motion:reduce){.res.busy p::after{animation:none}}
 /* ---- 希望を集めて決める受付 ---- */
 .wants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}

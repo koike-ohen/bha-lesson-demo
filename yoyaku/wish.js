@@ -60,7 +60,7 @@ function renderFill(filling) {
   $('wWantTitle').textContent = '1. ' + cal.m + '月に受けたい回数';
   $('wWants').innerHTML = Array.from({ length: pub.ticketMax }, (_, i) => '<button type="button" data-want="' + (i + 1) + '" aria-pressed="' + (want === i + 1) + '">' + (i + 1) + '回</button>').join('');
   $('wCal').innerHTML = Array.from(DOW, (w, i) => '<div class="dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>').join('') + '<div class="blank"></div>'.repeat(cal.first) + pub.days.map((x) => {
-    const d = x.d, solo = x.slots.map((s, i) => d + '-' + (i + 1)).filter((k) => !slotOf(k).g), n = keys.filter((k) => parts(k)[0] === d).length, any = solo.some(wishable);
+    const d = x.d, solo = orderOf(timesOf(d)).map((i) => d + '-' + (i + 1)).filter((k) => !slotOf(k).g), n = keys.filter((k) => parts(k)[0] === d).length, any = solo.some(wishable);
     if (!solo.length) return '<div class="day off"><span class="d num">' + d + '</span><i class="chip c-off">休み</i></div>';
     return '<button type="button" class="day' + (n ? ' picked' : '') + (any ? '' : ' full') + (day === d ? ' sel' : '') + '" data-wday="' + d + '" aria-label="' + cal.m + '月' + d + '日 ' + COACH[x.coach] + 'コーチ' + (n ? ' ' + n + 'つ選択中' : '') + (any ? '' : ' 選べる枠なし') + '"><span class="d num">' + d + '</span><i class="chip c-' + x.coach + '">' + COACH[x.coach] + '</i>'
       + (n ? '<span class="pk num">希望' + n + '</span>' : any ? '' : '<span class="left">満</span>') + '</button>';
@@ -69,9 +69,9 @@ function renderFill(filling) {
   $('wSlotSec').hidden = !x;
   if (x) {
     $('wSlotTitle').textContent = cal.m + '月' + day + '日（' + dow(day) + '）' + COACH[x.coach] + 'コーチ';
-    $('wSlots').innerHTML = x.slots.map((s, i) => {
-      const k = day + '-' + (i + 1), r = keys.indexOf(k), can = wishable(k), st = r >= 0 ? '第' + (r + 1) + '希望' : !can ? '満' : filling ? '選ぶ' : '受付前';
-      return s.g ? '' : '<button type="button" class="slot' + (r >= 0 ? ' picked' : can ? '' : ' taken') + '" data-wkey="' + k + '" aria-pressed="' + (r >= 0) + '"' + (can && filling ? '' : ' disabled') + '><span class="no num">' + (i + 1) + '</span><span class="t num">' + s.t + '</span><span class="st">' + st + '</span></button>';
+    $('wSlots').innerHTML = orderOf(timesOf(day)).map((i, n) => {
+      const s = x.slots[i], k = day + '-' + (i + 1), r = keys.indexOf(k), can = wishable(k), st = r >= 0 ? '第' + (r + 1) + '希望' : !can ? '満' : filling ? '選ぶ' : '受付前';
+      return s.g ? '' : '<button type="button" class="slot' + (r >= 0 ? ' picked' : can ? '' : ' taken') + '" data-wkey="' + k + '" aria-pressed="' + (r >= 0) + '"' + (can && filling ? '' : ' disabled') + '><span class="no num">' + (n + 1) + '</span><span class="t num">' + s.t + '</span><span class="st">' + st + '</span></button>';
     }).join('');
   }
   $('wOrderNote').textContent = keys.length ? '上から順に、行きたい順です。「↑」で順番を上げられます。' : 'まだ選ばれていません。カレンダーの日にちを押してください。';

@@ -84,10 +84,10 @@ function renderAdjust() {
   if (side === 'aDays') renderDays(all, adj); else renderPeople(all, adj);
 }
 function renderDays(all, adj) {
-  const list = days().filter((d) => slotsOf(d).length), most = Math.max(1, ...list.map((d) => slotsOf(d).length));
+  const list = days().filter((d) => keysOf(d).length), most = Math.max(1, ...list.map((d) => keysOf(d).length));
   $('aDaysNote').textContent = adj ? '枠を押すと、そこを希望している人が出ます。押して入れ替えられます。' : '枠ごとの、希望している人の数です。押すと、お名前が出ます。';
   $('aSheet').innerHTML = '<tr><th>日にち</th>' + Array.from({ length: most }, (_, i) => '<th>' + (i + 1) + '枠目</th>').join('') + '</tr>' + list.map((d) => '<tr><td class="num">' + d + '日（' + dow(d) + '）<br><i class="chip c-' + view.days[d].coach + '">' + COACH[view.days[d].coach] + '</i></td>' + Array.from({ length: most }, (_, i) => {
-    const t = slotsOf(d)[i], k = d + '-' + (i + 1);
+    const k = keysOf(d)[i], t = k && timeOf(k);
     if (!t) return '<td class="none blank">—</td>';
     const top = '<small class="num">' + t.split('〜')[0] + '〜</small><br>';
     if (isGroup(k)) return '<td class="none">' + top + '<small>硬式グループ</small></td>';

@@ -22,7 +22,7 @@ function renderWishPart() {
   renderOutcome(ph, list);
   if ($('wishArea').hidden) return false;
   $('title').textContent = cal.y + '年' + cal.m + '月 レッスンのご希望';
-  $('wishNotice').innerHTML = ph === 'before' ? '<div class="notice"><b>ご希望の受付は、<span class="num">' + esc(openText(pub.openAt)) + '</span> に始まります。</b><br>締め切りは ' + esc(openText(pub.closeAt)) + ' です。お申し込みの早い順をもとに、教室で日程を調整して決定します。</div>'
+  $('wishNotice').innerHTML = ph === 'before' ? '<div class="notice"><b>ご希望の受付は、<span class="num">' + esc(openText(pub.openAt)) + '</span> に始まります。</b><br>締め切りは ' + esc(openText(pub.closeAt)) + ' です。お申し込みの早い順をもとに、教室で日程を調整して決定します。<br>受けたい回数と希望の日時は、受付が始まると、このページで選べるようになります。</div>'
     : ph === 'wish' ? '<div class="notice"><b class="num">受付：' + esc(period()) + '</b><br>お申し込みの早い順をもとに、教室で日程を調整して決定します。締め切りまで何度でも直せて、直しても順番は変わりません。</div><p class="note">結果は、' + esc(newsText()) + '</p>'
       : '<div class="notice"><b>ただいま教室で調整しています。</b><br>ご希望の受付は、' + esc(openText(pub.closeAt)) + ' に締め切りました。結果は、' + esc(newsText()) + '</div>';
   $('wishMine').hidden = !list.length || filling;

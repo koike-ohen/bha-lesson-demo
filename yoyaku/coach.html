@@ -119,6 +119,20 @@
           <div class="field"><label for="openAt">日時</label><input id="openAt" type="datetime-local"></div>
           <p style="margin-top:10px"><button class="btn" type="button" data-time="openAt">この日時にする</button> <span class="note" role="status"></span></p>
         </div>
+        <div class="panel" id="groupBox" style="margin:0 0 14px">
+          <h3 style="font-size:17px">中学生硬式グループの受付</h3>
+          <p class="note">空欄のままなら、ほかのレッスンと同じ日時に始まり、各回の前日まで受け付けます。</p>
+          <div id="groupOwnBox">
+            <div class="field"><label for="groupOwn">先に始める日時</label><input id="groupOwn" type="datetime-local"></div>
+            <p style="margin-top:10px"><button class="btn" type="button" data-time="groupOwn">この日時にする</button> <span class="note" role="status"></span></p>
+            <p style="margin-top:6px"><button class="btn sub small" type="button" data-gclear="groupOwn">空欄に戻す</button> <span class="note" role="status"></span></p>
+          </div>
+          <div id="groupEndBox">
+            <div class="field"><label for="groupEnd">受付を終える日時</label><input id="groupEnd" type="datetime-local"></div>
+            <p style="margin-top:10px"><button class="btn" type="button" data-time="groupEnd">この日時にする</button> <span class="note" role="status"></span></p>
+            <p style="margin-top:6px"><button class="btn sub small" type="button" data-gclear="groupEnd">空欄に戻す</button> <span class="note" role="status"></span></p>
+          </div>
+        </div>
         <div class="panel" id="closeAtBox" style="margin:0 0 14px" hidden>
           <h3 style="font-size:17px">希望の締め切り</h3>
           <p class="note">この時刻になると、自動で受付が終わり、下書きができます。あとから延ばすこともできます。</p>

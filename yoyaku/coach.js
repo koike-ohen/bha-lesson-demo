@@ -90,17 +90,18 @@ function renderPost() {
   const ahead = days().filter((d) => d > view.today && view.days[d].coach !== 'off'), many = new Set(days().map((d) => view.days[d].coach).filter((c) => c !== 'off')).size > 1;
   const line = (d, what) => '📅 ' + cal.m + '月' + d + '日（' + dow(d) + '）' + what + (many ? '　' + COACH[view.days[d].coach] + 'コーチ' : '');
   const solo = ahead.map((d) => [d, keysOf(d).filter((k) => !isGroup(k) && roomFor(k, 1) && !at(k, '待ち').length)]).filter((x) => x[1].length).map(([d, ks]) => line(d, ks.map((k) => timeOf(k).split('〜')[0] + '〜').join('／')));
-  const group = ahead.filter((d) => keysOf(d).some((k) => isGroup(k) && roomFor(k, 1))).map((d) => line(d, GROUP_AT));
+  const group = view.set.groupEnd && view.now >= view.set.groupEnd ? [] : ahead.filter((d) => keysOf(d).some((k) => isGroup(k) && roomFor(k, 1))).map((d) => line(d, GROUP_AT));
   const url = view.set.pageUrl, block = (name, lines, opensAt) => (lines.length ? '【' + name + '】\n' + lines.join('\n') + '\n' + (view.now < opensAt ? openText(opensAt) + 'から、先着順で受け付けます。' : '先着順で受け付けています。') + '\n\n' : '');
   $('postText').value = '⚾️ ' + cal.m + '月のレッスン 空き枠のお知らせ ⚾️\n\nいつもBaseball Hero Academyをご利用いただき、ありがとうございます！\n\n'
-    + block('個人レッスン', solo, W() ? W().restAt : view.set.openAt) + block(GROUP_NAME, group, view.set.openAt)   // the group is open from the first day
+    + block('個人レッスン', solo, W() ? W().restAt : view.set.openAt) + block(GROUP_NAME, group, view.set.groupAt ?? view.set.openAt)   // the group is open from its own start
     + (solo.length || group.length ? 'ご覧になったときには、埋まっている場合があります。' : cal.m + '月の枠は、すべて埋まりました。')
     + (url ? '\n\n▼お申し込みはこちら\n' + url : '');
   $('postLink').hidden = !url; $('postUrl').value = url;
 }
 function renderSet() {
-  const times = [['openAt', view.set.openAt, true], ['closeAt', W() && W().closeAt, undecided()], ['restAt2', W() && W().restAt, view.phase === 'after']];
-  times.forEach(([id, ms, on]) => { $(id + 'Box').hidden = !on; if (on && ms && document.activeElement !== $(id)) $(id).value = inputTime(ms); });
+  const times = [['groupOwn', view.set.groupOwn, !!W() && undecided()], ['groupEnd', view.set.groupEnd, true], ['openAt', view.set.openAt, true], ['closeAt', W() && W().closeAt, undecided()], ['restAt2', W() && W().restAt, view.phase === 'after']];
+  times.forEach(([id, ms, on]) => { $(id + 'Box').hidden = !on; if (on && document.activeElement !== $(id)) $(id).value = ms ? inputTime(ms) : ''; });
+  $('groupBox').hidden = $('groupOwnBox').hidden && $('groupEndBox').hidden;
   renderDayList();
 }
 
@@ -150,6 +151,9 @@ document.addEventListener('click', async (ev) => {
   else if (b.id === 'stopBtn') {
     const stopped = !view.set.stopped;
     if (pressTwice(b, stopped ? '本当に止める' : '本当に再開する')) { delete t.sure; b.classList.remove('sure'); b.textContent = '送っています'; act('adminSet', { stopped }); }
+  } else if (t.gclear) {
+    const msg = b.nextElementSibling; msg.textContent = '';
+    if (await act('adminSet', { [t.gclear]: 0 })) msg.textContent = '空欄に戻しました。';
   } else if (t.time) {
     const ms = new Date($(t.time).value + ':00+09:00').getTime(), msg = b.nextElementSibling;
     if (!ms) { msg.textContent = '日時を入れてください。'; return; }

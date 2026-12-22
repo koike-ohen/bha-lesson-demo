@@ -36,7 +36,9 @@ const timesOf = (d) => (dayOf(d) ? dayOf(d).slots.map((s) => s.t) : []);
 const slotOf = (key) => { const [d, s] = parts(key), slot = dayOf(d)?.slots[s - 1]; return slot && slot.t ? slot : undefined; };
 const label = (key, trial) => { const s = slotOf(key); return s ? labelOf(key, s.t, trial) : ''; };
 const clock = () => Date.now() + offset;
-const isOpen = () => !pub.stopped && clock() >= pub.openAt;
+const groupAt = () => pub.groupAt ?? pub.openAt;   // the group may open ahead of the wishes
+const groupOver = () => !!pub.groupEnd && clock() >= pub.groupEnd;
+const isOpen = () => !pub.stopped && clock() >= groupAt() && !groupOver();
 const soloOpen = () => !pub.stopped && clock() >= pub.soloAt;
 const slotOpen = (s) => (s.g ? isOpen() : soloOpen());
 /** Same steps as phase_ on the server. 'first' = first come, first served only. */
@@ -53,20 +55,20 @@ function setPub(m) {
   pub = m; offset = m.now - Date.now();
   setMonth(m.month);
   clearTimeout(openTimer);
-  const left = Math.min(...[m.openAt, m.mode === 'wish' ? m.closeAt : 0, m.soloAt].map((t) => t - m.now).filter((x) => x > 0));
+  const left = Math.min(...[m.openAt, m.groupAt ?? 0, m.groupEnd ?? 0, m.mode === 'wish' ? m.closeAt : 0, m.soloAt].map((t) => t - m.now).filter((x) => x > 0));
   if (left < MAX_TIMER_MS) openTimer = setTimeout(render, left + 50);   // opens by itself at the set time, with no request to the server
 }
 
 /* ---------- drawing ---------- */
 function render() {
-  const open = wishOn() ? isOpen() : soloOpen(), opensAt = wishOn() ? pub.openAt : pub.soloAt;
+  const open = wishOn() ? isOpen() : soloOpen(), opensAt = wishOn() ? groupAt() : pub.soloAt;
   $('loadSec').hidden = true; $('pbar').hidden = pub.stopped;
   $('title').textContent = cal.y + '年' + cal.m + '月 レッスンのご予約';
   picked = picked.filter((k) => slotOf(k) && slotOpen(slotOf(k)) && !slotOf(k).full && !mineAt(k));
   waits = waits.filter((k) => slotOf(k) && slotOpen(slotOf(k)) && slotOf(k).full && !mineAt(k));
   if (trialOn()) { picked = picked.slice(-1); waits = picked.length ? [] : waits.slice(-1); }   // a first trial is one lesson
   $('openNote').innerHTML = pub.stopped ? '<div class="notice"><b>' + esc(pub.notice || 'ただいま受付を止めています。') + '</b></div>'
-    : open ? '' : '<div class="notice"><b>' + (phase() === 'after' ? '空いている枠の受付' : '受付') + 'は <span class="num">' + esc(openText(opensAt)) + '</span> に始まります。</b><br>この画面を開いたままでも、時間になると選べるようになります。</div>';
+    : open ? '' : wishOn() && groupOver() ? '<div class="notice"><b>' + GROUP_NAME + 'の受付は終わりました。</b></div>' : '<div class="notice"><b>' + (phase() === 'after' ? '空いている枠の受付' : '受付') + 'は <span class="num">' + esc(openText(opensAt)) + '</span> に始まります。</b><br>この画面を開いたままでも、時間になると選べるようになります。</div>';
   $('trialNote').innerHTML = trialOn() ? '<div class="notice"><b>初回体験レッスンの予約です。</b><br>料金は3,000円（税込）、個人レッスンは60分です。<br>ご希望の日と時間を1つ選んでください。</div>' : '';
   $('moveNote').innerHTML = moving ? '<div class="notice"><b class="num">' + esc(label(moving.key, moving.trial)) + '</b> から変更します。新しい日と時間を選んでください。<br><button type="button" class="btn sub small" id="moveStop" style="margin-top:6px">変更をやめる</button></div>' : '';
   $('multiNote').textContent = groupOnly() && !moving ? GROUP_NAME + 'は先着順です。出たい日を選んで、まとめて申し込めます。' : trialOn() ? '初回体験は、1回分を選んでください。' : moving || !open ? '' : '何日でも選べます。' + cal.m + '月分をまとめて選んで、1回で申し込めます。';

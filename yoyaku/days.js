@@ -62,7 +62,7 @@ async function saveDays() {
 /** Returns true when the press was for this part of the screen. */
 function daysClick(b) {
   const t = b.dataset;
-  if (t.time) {
+  if (t.time && t.time.includes('|')) {   // "day|time" = a slot; a bare name is a date setting, handled by coach.js
     const [d, time] = t.time.split('|'), times = shownDay(d).times;
     editDay(Number(d), { times: times.includes(time) ? times.filter((x) => x !== time) : times.concat(time) });
   } else if ('check' in t) openCheck();

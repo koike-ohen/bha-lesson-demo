@@ -273,7 +273,7 @@ document.addEventListener('click', (ev) => {
     moving = { ...it, group: !!slotOf(it.key).g }; picked = []; waits = []; selDay = null; render(); $('moveNote').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (b.id === 'moveStop') { moving = null; picked = []; render(); }
   else if (b.id === 'again') { const p = store.get(STORE.pending); if (p) resend(p); }
-  else if (b.id === 'barBtn') { if (!$('wishArea').hidden) { const f = !working && checkWish(); if (f) sendWish(f); } else if (moving) doMove(); else $('formSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if (b.id === 'barBtn') { if (!$('wishArea').hidden) { const f = !working && checkWish(); if (f) askSend('wish', f, () => sendWish(f)); } else if (moving) doMove(); else $('formSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 function resend(p) { if (p.kind === 'wish') sendWish(p.form); else send(p.form); }
 function pick(key) {
@@ -286,8 +286,8 @@ function pick(key) {
   else list.push(key);
   render();
 }
-$('form').addEventListener('submit', (ev) => { ev.preventDefault(); const f = !working && checkForm(); if (f) send(f); });
-$('wPeople').addEventListener('submit', (ev) => { ev.preventDefault(); const f = !working && checkWish(); if (f) sendWish(f); });
+$('form').addEventListener('submit', (ev) => { ev.preventDefault(); const f = !working && checkForm(); if (f) askSend('book', f, () => send(f)); });
+$('wPeople').addEventListener('submit', (ev) => { ev.preventDefault(); const f = !working && checkWish(); if (f) askSend('wish', f, () => sendWish(f)); });
 $('fTrial').addEventListener('change', render);
 $('wCount').addEventListener('change', () => renderMore($('wMore'), Number($('wCount').value) - 1));
 $('fCount').addEventListener('change', () => { renderMore($('fMore'), Number($('fCount').value) - 1); render(); });

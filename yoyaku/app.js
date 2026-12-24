@@ -67,6 +67,7 @@ function render() {
   picked = picked.filter((k) => slotOf(k) && slotOpen(slotOf(k)) && !slotOf(k).full && !mineAt(k));
   waits = waits.filter((k) => slotOf(k) && slotOpen(slotOf(k)) && slotOf(k).full && !mineAt(k));
   if (trialOn()) { picked = picked.slice(-1); waits = picked.length ? [] : waits.slice(-1); }   // a first trial is one lesson
+  fitGrades();
   $('openNote').innerHTML = pub.stopped ? '<div class="notice"><b>' + esc(pub.notice || 'ただいま受付を止めています。') + '</b></div>'
     : open ? '' : wishOn() && groupOver() ? '<div class="notice"><b>' + GROUP_NAME + 'の受付は終わりました。</b></div>' : '<div class="notice"><b>' + (phase() === 'after' ? '空いている枠の受付' : '受付') + 'は <span class="num">' + esc(openText(opensAt)) + '</span> に始まります。</b><br>この画面を開いたままでも、時間になると選べるようになります。</div>';
   $('trialNote').innerHTML = trialOn() ? '<div class="notice"><b>初回体験レッスンの予約です。</b><br>料金は3,000円（税込）、個人レッスンは60分です。<br>ご希望の日と時間を1つ選んでください。</div>' : '';

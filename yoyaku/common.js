@@ -68,7 +68,8 @@ function openText(ms) {
 }
 
 /* ---------- people fields (same on both screens) ---------- */
-const gradeOptions = () => GRADES.map((g) => '<option' + (g === '小5' ? ' selected' : '') + '>' + g + '</option>').join('');
+const JUNIOR = ['中1', '中2', '中3'];   // the junior-high hardball group takes only these
+const gradeOptions = (list = GRADES) => list.map((g) => '<option' + (g === (list.includes('小5') ? '小5' : list[0]) ? ' selected' : '') + '>' + g + '</option>').join('');
 const countOptions = () => Array.from({ length: PARTY_MAX }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '人' + (i ? '（兄弟・お友達と一緒に）' : '') + '</option>').join('');
 /** Adds or removes rows only, so names already typed stay. */
 function renderMore(box, n) {

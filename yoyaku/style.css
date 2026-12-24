@@ -256,4 +256,4 @@ button.tile{font:inherit;color:inherit;text-align:left;cursor:pointer}
 }
 
 /* the look before sending */
-.cfm-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}.cfm-btns .btn{width:100%}.cfm-l{margin:2px 0 0;padding-left:0;list-style:none}.cfm-l li{margin:0 0 2px}.cfm-l .rank{display:inline-block;min-width:5em;color:var(--mute);font-size:13px}
+.cfm-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}.cfm-btns .btn{width:100%}.cfm-l{margin:2px 0 0;padding-left:0;list-style:none}.cfm-l li{margin:0 0 2px}.cfm-l .rank{margin-right:6px}

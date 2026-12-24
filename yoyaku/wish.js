@@ -9,6 +9,16 @@ const hasGroup = () => pub.days.some((x) => x.slots.some((s) => s.g));
 const people2 = (x) => esc(x.name) + '（' + esc(x.grade) + '）' + (x.more ? '、' + esc(x.more) : '');
 const readMoreText = (t) => Array.from(String(t).matchAll(/(.+?)（([小中高]\d)・(ご兄弟|お友達)）(?:、|$)/g), (m) => ({ name: m[1], grade: m[2], rel: m[3] === 'お友達' ? 'friend' : 'sib' }));
 
+/** The form is for the junior-high group alone: offer 中1〜中3 only, keeping a choice that still fits. */
+const groupForm = () => !moving && (wishOn() || (picked.length + waits.length > 0 && picked.concat(waits).every((k) => !!slotOf(k)?.g)));
+function fitGrades() {
+  const list = groupForm() ? JUNIOR : GRADES;
+  [$('fGrade'), ...$('fMore').querySelectorAll('[data-f=grade]')].forEach((sel) => {
+    if (sel.options.length === list.length) return;
+    const was = sel.value; sel.innerHTML = gradeOptions(list); if (list.includes(was)) sel.value = was;
+  });
+}
+
 /** Which part of the page is on: the wishes, or the first-come calendar. */
 function wishOn() { const ph = phase(); return ph === 'before' || ph === 'wish' || ph === 'adjust'; }
 function groupOnly() { return wishOn(); }   // while wishes are being collected, the calendar is for the group only
